@@ -4,8 +4,9 @@
 # Auteur : Cyril Bertez
 # Dernière modif : 2026-11-27
 # Modifié par : Cyril Bertez
-# Version : 1.5.0
+# Version : 1.6.0
 # Modifications :
+# - 2026-11-27 : Enregistrement natif (callback save_export), route /rapport, route /historique - CB
 # - 2026-11-27 : Calques du PDF listés dans le résumé de chaque planche - CB
 # - 2026-11-27 : Export sans échelle sur demande explicite (champ sans_echelle de /exporter) - CB
 # - 2026-11-27 : Routes /pdf/<session>.pdf (visionneuse) et /ouvrir (lecteur PDF par défaut, page extraite) - CB
@@ -24,6 +25,7 @@ produits ; le choix d'un dossier Windows viendra avec l'application installée.
 from __future__ import annotations
 
 from collections import OrderedDict
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import io
@@ -144,6 +146,13 @@ def main() -> None:
 class Handler(BaseHTTPRequestHandler):
     server: ThreadingHTTPServer
 
+    def __init__(self, *args: object, save_export: Callable[[Path, str], str | None] | None = None) -> None:
+        # save_export(source, nom) ouvre « Enregistrer sous » (application Windows) et renvoie le nom
+        # enregistré, ou None si l'utilisateur annule. Sans callback, le navigateur télécharge les fichiers.
+        # Les attributs sont posés avant super().__init__, qui traite la requête.
+        self.save_export = save_export
+        super().__init__(*args)  # type: ignore[arg-type]
+
     def log_message(self, format: str, *args: object) -> None:
         logger.info(format, *args)
 
@@ -159,6 +168,8 @@ class Handler(BaseHTTPRequestHandler):
             contenu = (ASSETS / ressource[0]).read_bytes()
             if ressource[0] == "index.html":
                 contenu = contenu.replace(b"__VERSION__", __version__.encode())
+                if self.save_export is not None:
+                    contenu = contenu.replace(b'<html lang="fr">', b'<html lang="fr" data-native-export>')
             self._envoyer(200, contenu, ressource[1])
             return
         if chemin.startswith("/vignette/"):
@@ -167,7 +178,12 @@ class Handler(BaseHTTPRequestHandler):
         if chemin.startswith("/pdf/"):
             self._pdf(chemin)
             return
-        documents = {"/licence": "LICENSE.txt", "/notices": "NOTICES.txt", "/avertissement": "AVERTISSEMENT.txt"}
+        documents = {
+            "/licence": "LICENSE.txt",
+            "/notices": "NOTICES.txt",
+            "/avertissement": "AVERTISSEMENT.txt",
+            "/historique": "CHANGELOG.txt",
+        }
         document = documents.get(chemin)
         if document and (LEGAL / document).is_file():
             self._envoyer(200, (LEGAL / document).read_bytes(), "text/plain; charset=utf-8")
@@ -188,6 +204,8 @@ class Handler(BaseHTTPRequestHandler):
                 self._exporter()
             elif chemin == "/ouvrir":
                 self._ouvrir()
+            elif chemin == "/rapport" and self.save_export is not None:
+                self._rapport()
             else:
                 self.send_error(404)
         except ValueError as exc:
@@ -200,6 +218,8 @@ class Handler(BaseHTTPRequestHandler):
                 message = "L'enregistrement a échoué. Le détail est dans la fenêtre de l'application."
             elif chemin == "/ouvrir":
                 message = "Impossible d'ouvrir cette page dans votre lecteur PDF. Utilisez « Voir » à la place."
+            elif chemin == "/rapport":
+                message = "L'enregistrement du rapport a échoué. Le détail est dans le journal de l'application."
             else:
                 message = "Le contrôle de la page a échoué. Le détail est dans la fenêtre de l'application."
             self._envoyer(400, _json({"error": message}), "application/json; charset=utf-8")
@@ -279,6 +299,9 @@ class Handler(BaseHTTPRequestHandler):
         radical = Path(session.nom).stem or "planches"
         nom_archive = f"{radical}-dxf.zip"
         logger.info("Export %s : %s", nom_archive, ", ".join(noms))
+        if self.save_export is not None:
+            self._enregistrer_natif(archive, nom_archive)
+            return
         self.send_response(200)
         self.send_header("Content-Type", "application/zip")
         self.send_header("Content-Length", str(len(archive)))
@@ -287,6 +310,39 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Disposition", _disposition(nom_archive))
         self.end_headers()
         self.wfile.write(archive)
+
+    def _rapport(self) -> None:
+        """Enregistre le rapport CSV (application Windows : boîte « Enregistrer sous »)."""
+        brut = parse_qs(urlsplit(self.path).query).get("name", ["rapport.csv"])[0]
+        nom = Path(brut.replace("\\", "/")).name
+        if not nom.lower().endswith(".csv"):
+            raise ValueError("Un nom de rapport CSV est attendu.")
+        if self.headers.get("Content-Type", "").split(";")[0].strip() != "text/csv":
+            raise ValueError("Demande invalide.")
+        contenu = self._lire_corps(5 * 1024 * 1024)
+        self._enregistrer_natif(contenu, nom)
+
+    def _enregistrer_natif(self, contenu: bytes, nom: str) -> None:
+        """Passe le fichier au callback d'enregistrement et répond {fichier} ou {annule}."""
+        assert self.save_export is not None
+        dossier = Path(tempfile.mkdtemp(prefix=PREFIXE_TEMP))
+        try:
+            source = dossier / nom
+            source.write_bytes(contenu)
+            try:
+                enregistre = self.save_export(source, nom)
+            except OSError as exc:
+                logger.exception("Enregistrement impossible (%s)", nom)
+                raise ValueError("L'enregistrement a échoué. Vérifiez le dossier choisi, puis réessayez.") from exc
+        finally:
+            shutil.rmtree(dossier, ignore_errors=True)
+        if enregistre is None:
+            logger.info("Enregistrement annulé : %s", nom)
+            reponse: dict[str, object] = {"annule": True}
+        else:
+            logger.info("Enregistré : %s", enregistre)
+            reponse = {"fichier": enregistre}
+        self._envoyer(200, _json(reponse), "application/json; charset=utf-8")
 
     def _pdf(self, chemin: str) -> None:
         """Sert le PDF de la session pour la visionneuse du navigateur (ancre #page=N côté client)."""

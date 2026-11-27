@@ -10,6 +10,22 @@ uv run pdftodxf-essai
 uv run python outils/generer_notices.py
 ```
 
+Le dossier `src/ddlp_pdftodxf/legal/` contient aussi `CHANGELOG.txt` (historique des versions, accessible depuis l'interface).
+
+## Application Windows (fenêtre WebView2)
+
+```text
+powershell -NoProfile -ExecutionPolicy Bypass -File packaging/windows/build.ps1
+```
+
+Le script construit, avec PyInstaller, le dossier `dist/windows/DDLP-PDFtoDXF-Toolkit/` (exécutable `DDLP-PDFtoDXF-Toolkit.exe`) dans un environnement isolé `build/venv-windows` ; le `.venv` de développement n'est pas touché. Il régénère d'abord `src/ddlp_pdftodxf/legal/NOTICES.txt` avec `--livrable` (pywebview, Python, outils de construction et Inno Setup compris) et recopie licence, notices, historique et avertissement à la racine du dossier. Il compile ensuite l'installateur `dist/windows/DDLP-PDFtoDXF-Toolkit-<version>-Windows-x64-Setup.exe` avec `packaging/windows/setup.iss` (installation sans droits administrateur dans `%LOCALAPPDATA%\Programs`, licence AGPL affichée, contrôle de WebView2, quatre langues d'installateur : français, anglais, allemand, polonais).
+
+Options : `-BundleOnly` s'arrête au dossier (Inno Setup n'est alors pas nécessaire) ; `-IsccPath` indique un autre `ISCC.exe` (par défaut `C:\Program Files\Inno Setup 7\ISCC.exe`). Prérequis : `uv`, Inno Setup 7 et, pour exécuter l'application, Microsoft Edge WebView2. La version vient de `__version__` (`src/ddlp_pdftodxf/__init__.py`).
+
+Dans cette fenêtre, l'archive des DXF et le rapport CSV s'enregistrent par la boîte « Enregistrer sous » de Windows. Le journal est écrit dans `%LOCALAPPDATA%\DDLP\PDF 2 DXF Toolkit\journal.log`. Pour lancer la fenêtre sans construire : `uv run --group windows-build pdftodxf-app`. Pour régénérer l'icône : `uv run python packaging/windows/generer_icone.py`.
+
+## Navigateur et recette
+
 `pdftodxf` ouvre l'interface dans le navigateur. Le PDF reste sur la machine ; les DXF sont téléchargés dans une archive. `pdftodxf-essai` reste l'outil de recette : le rapport est écrit dans `tmp/essais/rapport.csv` (séparateur point-virgule).
 
 ## Regarder une planche avant de décider

@@ -4,8 +4,9 @@
 # Auteur : Cyril Bertez
 # Dernière modif : 2026-11-27
 # Modifié par : Cyril Bertez
-# Version : 1.1.0
+# Version : 1.2.0
 # Modifications :
+# - 2026-11-27 : Enregistrement natif (callback save_export), route /rapport, route /historique - CB
 # - 2026-11-27 : Export sans échelle sur demande explicite - CB
 # - 2026-11-27 : Routes /pdf et /ouvrir (visionneuse, lecteur PDF par défaut simulé) - CB
 # - 2026-11-27 : Route /avertissement, source de l'échelle, unité et zone du cartouche dans l'audit - CB
@@ -15,7 +16,8 @@
 
 """Tests du serveur local sans PDF client."""
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
+from functools import partial
 from http.server import ThreadingHTTPServer
 import io
 import json
@@ -51,6 +53,27 @@ def serveur() -> Iterator[ThreadingHTTPServer]:
     yield instance
     instance.shutdown()
     instance.server_close()
+    web._fermer_sessions()
+
+
+SaveExport = Callable[[Path, str], str | None]
+
+
+@pytest.fixture
+def serveur_natif() -> Iterator[Callable[[SaveExport], ThreadingHTTPServer]]:
+    """Fabrique un serveur configuré comme l'application Windows (callback d'enregistrement)."""
+    serveurs: list[ThreadingHTTPServer] = []
+
+    def creer(save_export: SaveExport) -> ThreadingHTTPServer:
+        instance = ThreadingHTTPServer(("127.0.0.1", 0), partial(web.Handler, save_export=save_export))
+        threading.Thread(target=instance.serve_forever, daemon=True).start()
+        serveurs.append(instance)
+        return instance
+
+    yield creer
+    for instance in serveurs:
+        instance.shutdown()
+        instance.server_close()
     web._fermer_sessions()
 
 
@@ -324,3 +347,91 @@ def test_export_sans_echelle_refuse_pour_une_page_non_eligible(serveur: Threadin
     # Page absente de la liste exportée : demande invalide.
     code, _corps = _json(serveur, "/exporter", {"session": donnees["session"], "pages": [1], "sans_echelle": [2]})
     assert code == 400
+
+
+def test_historique_accessible(serveur: ThreadingHTTPServer) -> None:
+    code, corps = _requete(serveur, "GET", "/historique")
+    assert code == 200
+    assert "0.3.0".encode() in corps
+
+
+def test_page_d_accueil_signale_l_enregistrement_natif_seulement_dans_l_application(
+    serveur: ThreadingHTTPServer, serveur_natif: Callable[[SaveExport], ThreadingHTTPServer]
+) -> None:
+    _code, navigateur = _requete(serveur, "GET", "/")
+    assert b"data-native-export" not in navigateur
+    _code, application = _requete(serveur_natif(lambda _source, _nom: None), "GET", "/")
+    assert b"data-native-export" in application
+    assert b'href="/historique"' in application
+
+
+def test_export_natif_passe_par_le_callback(
+    serveur_natif: Callable[[SaveExport], ThreadingHTTPServer], tmp_path: Path
+) -> None:
+    recus: list[tuple[str, bytes, Path]] = []
+
+    def enregistrer(source: Path, nom: str) -> str | None:
+        recus.append((nom, source.read_bytes(), source))
+        return nom
+
+    serveur = serveur_natif(enregistrer)
+    donnees = _auditer(serveur, _pdf_deux_pages(tmp_path / "essai.pdf"))
+    code, corps = _json(serveur, "/exporter", {"session": donnees["session"], "pages": [1]})
+    assert code == 200, corps
+    assert json.loads(corps) == {"fichier": "essai-dxf.zip"}
+    nom, contenu, source = recus[0]
+    assert nom == "essai-dxf.zip"
+    with zipfile.ZipFile(io.BytesIO(contenu)) as archive:
+        assert archive.namelist() == ["EDL.02_plan-masse.dxf"]
+    assert not source.exists()
+
+
+def test_export_natif_annule_par_l_utilisateur(
+    serveur_natif: Callable[[SaveExport], ThreadingHTTPServer], tmp_path: Path
+) -> None:
+    serveur = serveur_natif(lambda _source, _nom: None)
+    donnees = _auditer(serveur, _pdf_deux_pages(tmp_path / "essai.pdf"))
+    code, corps = _json(serveur, "/exporter", {"session": donnees["session"], "pages": [1]})
+    assert code == 200
+    assert json.loads(corps) == {"annule": True}
+
+
+def test_export_natif_destination_inaccessible(
+    serveur_natif: Callable[[SaveExport], ThreadingHTTPServer], tmp_path: Path
+) -> None:
+    def echec(_source: Path, _nom: str) -> str | None:
+        raise PermissionError("dossier protégé")
+
+    serveur = serveur_natif(echec)
+    donnees = _auditer(serveur, _pdf_deux_pages(tmp_path / "essai.pdf"))
+    code, corps = _json(serveur, "/exporter", {"session": donnees["session"], "pages": [1]})
+    assert code == 400
+    assert "enregistrement a échoué" in json.loads(corps)["error"]
+
+
+def test_rapport_natif(serveur_natif: Callable[[SaveExport], ThreadingHTTPServer]) -> None:
+    recus: list[tuple[str, bytes]] = []
+
+    def enregistrer(source: Path, nom: str) -> str | None:
+        recus.append((nom, source.read_bytes()))
+        return nom
+
+    serveur = serveur_natif(enregistrer)
+    contenu = "\ufefffichier;page\r\nessai.pdf;1".encode()
+    code, corps = _requete(
+        serveur, "POST", "/rapport?name=essai-rapport.csv", contenu, type_contenu="text/csv; charset=utf-8"
+    )
+    assert code == 200, corps
+    assert json.loads(corps) == {"fichier": "essai-rapport.csv"}
+    assert recus == [("essai-rapport.csv", contenu)]
+    code, _ = _requete(serveur, "POST", "/rapport?name=essai.txt", contenu, type_contenu="text/csv")
+    assert code == 400
+    code, _ = _requete(serveur, "POST", "/rapport?name=essai.csv", contenu, type_contenu="application/json")
+    assert code == 400
+    code, _ = _requete(serveur, "POST", "/rapport?name=essai.csv", contenu, type_contenu="text/csv", origine=False)
+    assert code == 403
+
+
+def test_rapport_absent_du_mode_navigateur(serveur: ThreadingHTTPServer) -> None:
+    code, _ = _requete(serveur, "POST", "/rapport?name=essai.csv", b"a;b", type_contenu="text/csv")
+    assert code == 404

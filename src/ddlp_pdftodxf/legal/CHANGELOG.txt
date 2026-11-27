@@ -1,0 +1,16 @@
+PDF 2 DXF Toolkit - Historique des versions
+
+Édition : outil interne DDLP, licence GNU AGPL-3.0 (voir LICENSE.txt).
+
+0.3.0 - préparation locale, non distribuée
+- Moteur générique : cartouche repéré par ses libellés, échelle lue strictement (échelles de bâtiment
+  uniquement, refus en cas d'ambiguïté), unité des cotes déduite et non supposée.
+- Verdict d'échelle par planche : vérifiée, partiellement vérifiée, suspecte ou non vérifiée.
+- Calques nommés du PDF repris à l'identique ; couleurs, épaisseurs et pointillés conservés.
+- Export sans échelle sur demande explicite (échelle du papier 1:1, en millimètres).
+- Boutons « Voir » et « Ouvrir dans mon lecteur PDF » pour regarder une planche avant de décider.
+- Application Windows : fenêtre WebView2, enregistrement de l'archive des DXF et du rapport CSV
+  par la boîte « Enregistrer sous ».
+
+0.2.0 - préparation locale, non distribuée
+- Premier paquet de conversion de planches PDF vers DXF et outil de recette en ligne de commande.

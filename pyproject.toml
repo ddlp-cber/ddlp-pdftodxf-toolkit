@@ -17,10 +17,15 @@ dependencies = [
 [project.scripts]
 pdftodxf = "ddlp_pdftodxf.web:main"
 pdftodxf-essai = "ddlp_pdftodxf.essai:main"
+pdftodxf-app = "ddlp_pdftodxf.desktop:main"
 
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",
+]
+windows-build = [
+    "pyinstaller>=6.20,<7; sys_platform == 'win32'",
+    "pywebview>=6.2,<7; sys_platform == 'win32'",
 ]
 
 [tool.pytest.ini_options]

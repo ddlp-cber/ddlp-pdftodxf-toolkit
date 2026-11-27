@@ -11,6 +11,12 @@ const confirmTitle = document.querySelector("#confirm-title");
 const confirmWarning = document.querySelector("#confirm-warning");
 const confirmSansEchelle = document.querySelector("#confirm-sans-echelle");
 const exportStatus = document.querySelector("#export-status");
+// Application Windows : le serveur ouvre « Enregistrer sous » (attribut posé par web.py) au lieu d'un téléchargement.
+const natif = document.documentElement.hasAttribute("data-native-export");
+if (natif) {
+  exportStatus.textContent = "L’enregistrement ouvre la boîte « Enregistrer sous » : une archive contient un DXF par planche, nommé d’après la planche. Le PDF source reste intact.";
+  document.querySelector("#confirm-hint").textContent = "Une archive de ces fichiers sera enregistrée à l’endroit que vous choisirez. Le PDF source n’est pas modifié.";
+}
 
 const textes = {
   "deux vues sur la meme planche, exportees ensemble": "Deux vues sur la même planche, exportées ensemble.",
@@ -65,10 +71,31 @@ document.querySelector("#retablir").addEventListener("click", () => {
   dessiner();
 });
 
-rapport.addEventListener("click", () => {
+rapport.addEventListener("click", async () => {
   if (!dossier || occupation) return;
   const contenu = csv(dossier);
-  telecharger(new Blob([contenu], { type: "text/csv;charset=utf-8" }), `${radical(dossier.fichier)}-rapport.csv`);
+  const nom = `${radical(dossier.fichier)}-rapport.csv`;
+  if (!natif) {
+    telecharger(new Blob([contenu], { type: "text/csv;charset=utf-8" }), nom);
+    return;
+  }
+  occupation = true;
+  dessiner();
+  try {
+    const reponse = await fetch(`/rapport?name=${encodeURIComponent(nom)}`, {
+      method: "POST",
+      headers: { "Content-Type": "text/csv; charset=utf-8" },
+      body: contenu,
+    });
+    const data = await reponse.json().catch(() => ({}));
+    if (!reponse.ok) throw new Error(data.error || "L’enregistrement du rapport a échoué.");
+    dire(exportStatus, data.annule ? "Enregistrement du rapport annulé." : `Rapport enregistré : ${data.fichier}.`, false);
+  } catch (error) {
+    dire(exportStatus, error.message || "L’enregistrement du rapport a échoué.", true);
+  } finally {
+    occupation = false;
+    dessiner();
+  }
 });
 
 download.addEventListener("click", enregistrer);
@@ -377,10 +404,21 @@ async function enregistrer() {
       const data = await reponse.json().catch(() => ({}));
       throw new Error(data.error || "L’enregistrement a échoué.");
     }
-    const archive = await reponse.blob();
-    const nom = nomFichier(reponse.headers.get("Content-Disposition"), `${radical(dossier.fichier)}-dxf.zip`);
-    telecharger(archive, nom);
-    dire(exportStatus, `Archive téléchargée : ${nombre.format(exportables.length)} DXF. Le PDF source est intact.`, false);
+    if (natif) {
+      const data = await reponse.json();
+      dire(
+        exportStatus,
+        data.annule
+          ? "Enregistrement annulé. Aucun fichier n’a été écrit."
+          : `Archive enregistrée : ${data.fichier} (${nombre.format(exportables.length)} DXF). Le PDF source est intact.`,
+        false,
+      );
+    } else {
+      const archive = await reponse.blob();
+      const nom = nomFichier(reponse.headers.get("Content-Disposition"), `${radical(dossier.fichier)}-dxf.zip`);
+      telecharger(archive, nom);
+      dire(exportStatus, `Archive téléchargée : ${nombre.format(exportables.length)} DXF. Le PDF source est intact.`, false);
+    }
   } catch (error) {
     dire(exportStatus, error.message || "L’enregistrement a échoué.", true);
   } finally {
