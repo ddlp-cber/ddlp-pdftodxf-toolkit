@@ -1,0 +1,58 @@
+PDF 2 DXF Toolkit - AVERTISSEMENT D'USAGE
+==========================================
+
+Cet avertissement complète la licence GNU AGPL-3.0 (voir LICENSE.txt) sans la modifier.
+
+1. Nature de l'outil
+
+PDF 2 DXF Toolkit est un petit outil développé par DDLP pour ses propres besoins, puis partagé
+tel quel, gratuitement. Il n'est ni un produit commercial, ni un service, ni un logiciel certifié.
+Il est fourni sans garantie d'aucune sorte, comme le prévoient les articles 15 et 16 de la
+licence AGPL-3.0.
+
+2. Ce que l'outil fait
+
+- Il lit les planches d'un PDF vectoriel (non protégé) produit par un logiciel de dessin ou de CAO.
+- Il lit l'échelle dans le cartouche (ou, à défaut, dans le dessin), puis recopie les tracés
+  vectoriels dans un DXF en millimètres réels.
+- Il compare les cotes chiffrées de la planche aux longueurs des traits pour dire si l'échelle
+  lue est cohérente, et il l'affiche (vérifiée, partielle, suspecte ou non vérifiée).
+
+3. Ce que l'outil refuse volontairement
+
+L'outil préfère ne rien produire plutôt que produire un DXF faux. Il écarte ou bloque :
+
+- les pages sans échelle certaine : échelle absente, décimale (par exemple « 1:1,54 »),
+  hors de la liste des échelles de bâtiment (1:1, 1:2, 1:5, 1:10, 1:20, 1:25, 1:50, 1:100,
+  1:200, 1:250, 1:500), ou plusieurs échelles différentes sur la même page ;
+- les pages sans aucun texte lisible (texte transformé en tracés, export sans cartouche), sauf export sans échelle demandé ;
+- les pages de garde, les photographies et les fonds de carte ou d'image.
+
+L'outil ne devine jamais une échelle et ne permet pas d'en saisir une : ce qui n'est pas certain n'est pas converti.
+
+Exception, sur demande explicite : une page vectorielle écartée uniquement parce que son échelle n'a pas pu être
+lue (texte transformé en tracés, échelle absente, décimale ou ambiguë) peut être exportée « sans échelle ». Le DXF est
+alors à l'échelle du papier (1:1, en mm), son nom se termine par _SANS-ECHELLE et il porte un texte d'avertissement sur
+le calque AVERTISSEMENT. Aucun contrôle des cotes n'est possible : mesurez une cote connue dans votre CAO et mettez le
+dessin à l'échelle vous-même avant tout usage. Les pages de garde, les images et les fonds de carte restent exclus.
+
+4. Ce que l'outil ne garantit pas
+
+- Le DXF est une copie des tracés du PDF. Il n'est pas une cotation d'exécution ni un relevé.
+- L'échelle suppose que le PDF a été imprimé à 100 % sur son format d'origine. Un PDF
+  réduit ou agrandi après coup donne un DXF à une échelle fausse que l'outil ne peut pas toujours détecter.
+- Le contrôle des cotes ne couvre que les cotes qu'il sait rapprocher d'un trait. Une planche
+  « non vérifiée » n'est pas une planche fausse : elle n'a simplement pas pu être contrôlée.
+- Les remplissages sont exportés en contours, les images ne sont pas converties, les courbes
+  sont approchées par des segments.
+
+5. Votre responsabilité
+
+Avant toute utilisation du DXF (étude, métré, fabrication, plan d'exécution), mesurez dans
+votre logiciel de CAO une dimension connue de la planche et comparez-la au plan d'origine.
+L'utilisateur reste seul responsable de l'usage qu'il fait des fichiers produits.
+
+6. Confidentialité
+
+L'outil s'exécute sur votre ordinateur. Les PDF sont lus localement, ne sont pas envoyés sur
+Internet et ne sont pas modifiés. Les fichiers temporaires sont supprimés à l'arrêt ou après quelques heures.

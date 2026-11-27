@@ -1,0 +1,23 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Sorties d'essai
+tmp/
+
+# PDF d'affaires clientes : ne pas publier sans accord du maître d'ouvrage et de l'architecte
+samples/
+
+# Documents internes : hors dépôt public
+docs/
+
+# Recettes sur les PDF clients : hors dépôt public
+tests/test_samples.py
+tests/test_thones.py

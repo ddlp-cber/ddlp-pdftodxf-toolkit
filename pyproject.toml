@@ -1,0 +1,31 @@
+[project]
+name = "ddlp-pdftodxf"
+version = "0.3.0"
+description = "Conversion de planches PDF architecte vers DXF"
+readme = "README.md"
+license = "AGPL-3.0-only"
+license-files = ["LICENSE"]
+authors = [
+    { name = "ddlp_cber", email = "etudes@ddlp-bois.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "ezdxf>=1.4.5",
+    "pymupdf>=1.25.3,<2",
+]
+
+[project.scripts]
+pdftodxf = "ddlp_pdftodxf.web:main"
+pdftodxf-essai = "ddlp_pdftodxf.essai:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[build-system]
+requires = ["uv_build>=0.9.13,<0.10.0"]
+build-backend = "uv_build"

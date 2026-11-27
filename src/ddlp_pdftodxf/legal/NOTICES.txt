@@ -1,0 +1,37 @@
+PDF 2 DXF Toolkit - Composants open source et remerciements
+
+Ce logiciel est distribué sous licence GNU Affero General Public License v3.0 (voir LICENSE.txt).
+Il s'appuie sur les composants suivants, lus dans les paquets installés au moment de la génération.
+
+- ezdxf 1.4.5
+  Licence : MIT License
+  Auteur : Manfred Moitzi <me@mozman.at>
+  Page : https://github.com/mozman/ezdxf
+
+- fonttools 4.69.1
+  Licence : MIT
+  Auteur : Just van Rossum
+  Page : http://github.com/fonttools/fonttools
+
+- numpy 2.5.5
+  Licence : BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0
+  Auteur : Travis E. Oliphant et al.
+  Page : https://numpy.org
+
+- pymupdf 1.28.2
+  Licence : Dual Licensed - GNU AFFERO GPL 3.0 or Artifex Commercial License
+  Auteur : Artifex
+  Page : https://pymupdf.readthedocs.io/
+
+- pyparsing 3.3.3
+  Licence : MIT
+  Auteur : Paul McGuire <ptmcg.gm+pyparsing@gmail.com>
+  Page : https://pyparsing-docs.readthedocs.io/en/latest/
+
+- typing_extensions 4.16.0
+  Licence : PSF-2.0
+  Auteur : "Guido van Rossum, Jukka Lehtosalo, Łukasz Langa, Michael Lee" <levkivskyi@gmail.com>
+  Page : https://github.com/python/typing_extensions/issues
+
+PyMuPDF et MuPDF (Artifex Software) sont sous licence AGPL-3.0 : c'est la raison pour laquelle
+PDF 2 DXF Toolkit est lui-même publié sous AGPL-3.0, code source disponible.

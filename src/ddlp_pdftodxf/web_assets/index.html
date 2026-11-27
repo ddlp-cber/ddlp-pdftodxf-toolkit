@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PDF 2 DXF Toolkit</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="https://ddlp.ovh/" target="_blank" rel="noopener noreferrer" aria-label="DDLP Lab, ouvrir le site dans un nouvel onglet"><span class="mark">DDLP</span><span class="brand-slash" aria-hidden="true">/</span><span>LAB</span></a>
+  <div class="header-controls">
+    <span class="local">Exécution locale</span>
+    <span class="version">v__VERSION__</span>
+  </div>
+</header>
+<main>
+  <div class="intro">
+    <h1>PDF 2 DXF <em>Toolkit</em></h1>
+    <p>Identifiez les planches à convertir, corrigez le tri, puis enregistrez un DXF par planche retenue.</p>
+  </div>
+  <aside class="avis" aria-label="Avertissement d’usage">
+    <strong>Outil interne DDLP, partagé tel quel.</strong>
+    Il ne convertit que les planches dont l’échelle est certaine et refuse le reste. Vérifiez toujours une cote connue dans votre CAO avant d’utiliser un DXF.
+    <a href="/avertissement" target="_blank" rel="noopener noreferrer">Lire l’avertissement complet (TXT)</a>
+  </aside>
+  <section class="drop" id="drop">
+    <div class="drop-icon" aria-hidden="true">↥</div>
+    <div>
+      <h2>Déposez un PDF de planches</h2>
+      <p>ou sélectionnez un fichier sur cet ordinateur. PDF vectoriel, non protégé.</p>
+    </div>
+    <input class="file-input" id="file" type="file" accept=".pdf,application/pdf">
+    <label class="button" for="file"><span>Choisir un PDF</span><span aria-hidden="true">↗</span></label>
+  </section>
+  <p id="status" class="status" role="status" aria-live="polite">Le PDF reste sur cet ordinateur. La lecture ne modifie pas le fichier.</p>
+  <section id="travail" hidden>
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Planches</p>
+        <h2 id="filename"></h2>
+      </div>
+      <button class="button secondary" id="rapport" type="button"><span>Rapport CSV</span><span aria-hidden="true">↓</span></button>
+    </div>
+    <div class="metrics" id="metrics"></div>
+    <div class="toolbar">
+      <button class="text-button" id="retablir" type="button">Revenir au tri proposé</button>
+    </div>
+    <div id="planches" class="planches"></div>
+    <div class="prepare-footer">
+      <div>
+        <p id="selection-summary" class="selection-summary" aria-live="polite"></p>
+        <p id="export-status" class="status" role="status" aria-live="polite">L’enregistrement télécharge une archive. Chaque DXF porte le nom de sa planche. Le PDF source reste intact.</p>
+      </div>
+      <button id="download" class="button" type="button"><span>Enregistrer les DXF</span><span aria-hidden="true">↓</span></button>
+    </div>
+  </section>
+  <footer class="site-credit">
+    <div><strong>Un outil DDLP Lab</strong><span>Développé par Cyril Bertez</span></div>
+    <div class="legal">
+      <a href="/avertissement" target="_blank" rel="noopener noreferrer">Avertissement d’usage (TXT)</a>
+      <a href="/licence" target="_blank" rel="noopener noreferrer">Licence AGPL-3.0 (TXT)</a>
+      <a href="/notices" target="_blank" rel="noopener noreferrer">Composants open source et remerciements (TXT)</a>
+    </div>
+  </footer>
+</main>
+<dialog id="confirm">
+  <form method="dialog">
+    <p class="eyebrow">Enregistrement</p>
+    <h3 id="confirm-title">Enregistrer les DXF</h3>
+    <ul id="confirm-list"></ul>
+    <p class="alerte" id="confirm-warning" hidden></p>
+    <p class="alerte" id="confirm-sans-echelle" hidden></p>
+    <p class="hint">Le navigateur télécharge une archive de ces fichiers. Le PDF source n’est pas modifié.</p>
+    <div class="dialog-actions">
+      <button class="button secondary" value="cancel">Annuler</button>
+      <button class="button" value="ok">Enregistrer</button>
+    </div>
+  </form>
+</dialog>
+<script src="/app.js"></script>
+</body>
+</html>
