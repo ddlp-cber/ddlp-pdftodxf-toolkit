@@ -4,8 +4,9 @@
 # Auteur : Cyril Bertez
 # Dernière modif : 2026-11-27
 # Modifié par : Cyril Bertez
-# Version : 1.2.0
+# Version : 1.3.0
 # Modifications :
+# - 2026-11-27 : Le pied de page et les notices indiquent l'adresse du code source - CB
 # - 2026-11-27 : Enregistrement natif (callback save_export), route /rapport, route /historique - CB
 # - 2026-11-27 : Export sans échelle sur demande explicite - CB
 # - 2026-11-27 : Routes /pdf et /ouvrir (visionneuse, lecteur PDF par défaut simulé) - CB
@@ -183,12 +184,17 @@ def test_session_inconnue(serveur: ThreadingHTTPServer) -> None:
 
 
 def test_licence_et_notices_accessibles(serveur: ThreadingHTTPServer) -> None:
+    code, corps = _requete(serveur, "GET", "/")
+    assert code == 200
+    assert b"https://github.com/ddlp-cber/ddlp-pdftodxf-toolkit/tree/v0.3.0" in corps
+    assert "Code source (v0.3.0)".encode() in corps
     code, corps = _requete(serveur, "GET", "/licence")
     assert code == 200
     assert b"GNU AFFERO GENERAL PUBLIC LICENSE" in corps
     code, corps = _requete(serveur, "GET", "/notices")
     assert code == 200
     assert b"pymupdf" in corps.lower()
+    assert b"https://github.com/ddlp-cber/ddlp-pdftodxf-toolkit/tree/v0.3.0" in corps
     code, corps = _requete(serveur, "GET", "/avertissement")
     assert code == 200
     assert "fourni sans garantie".encode() in corps

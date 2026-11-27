@@ -4,8 +4,9 @@
 # Auteur : Cyril Bertez
 # Dernière modif : 2026-11-27
 # Modifié par : Cyril Bertez
-# Version : 1.2.0
+# Version : 1.3.0
 # Modifications :
+# - 2026-11-27 : Adresse du code source de la version publiée en tête des notices - CB
 # - 2026-11-27 : Licence d'Inno Setup lue depuis INNO_SETUP_DIR quand l'installateur est construit - CB
 # - 2026-11-27 : Textes de licence d'origine ; option --livrable (fenêtre pywebview, Python, outils de construction) - CB
 # - 2026-11-27 : Génération des notices des composants open source depuis les paquets installés - CB
@@ -29,6 +30,8 @@ from pathlib import Path
 import re
 import shutil
 import sys
+
+from ddlp_pdftodxf import SOURCE_URL
 
 logger = logging.getLogger("generer_notices")
 
@@ -128,6 +131,8 @@ def generer(livrable: bool = False) -> Path:
         "PDF 2 DXF Toolkit - Composants open source et remerciements",
         "",
         "Ce logiciel est distribué sous licence GNU Affero General Public License v3.0 (voir LICENSE.txt).",
+        "Le code source de cette version est disponible à l'adresse",
+        SOURCE_URL,
         "Il s'appuie sur les composants suivants, lus dans les paquets installés au moment de la génération.",
         "",
     ]
@@ -144,7 +149,8 @@ def generer(livrable: bool = False) -> Path:
     lignes.extend(
         [
             "PyMuPDF et MuPDF (Artifex Software) sont sous licence AGPL-3.0 : c'est la raison pour laquelle",
-            "PDF 2 DXF Toolkit est lui-même publié sous AGPL-3.0, code source disponible.",
+            "PDF 2 DXF Toolkit est lui-même publié sous AGPL-3.0.",
+            f"Code source de cette version : {SOURCE_URL}",
             "",
         ]
     )

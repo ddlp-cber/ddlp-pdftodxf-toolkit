@@ -4,8 +4,9 @@
 # Auteur : Cyril Bertez
 # Dernière modif : 2026-11-27
 # Modifié par : Cyril Bertez
-# Version : 1.0.1
+# Version : 1.0.2
 # Modifications :
+# - 2026-11-27 : Adresse du code source de la version publiée (tag Git) - CB
 # - 2026-11-27 : Paquet d'essai PDF vers DXF - CB
 # - 2026-11-27 : Version 0.2.0 - CB
 # - 2026-11-27 : Version 0.3.0 (moteur générique : cartouche détecté, échelle stricte, unité des cotes) - CB
@@ -14,3 +15,4 @@
 """Conversion de planches PDF architecte vers DXF. Licence AGPL-3.0."""
 
 __version__ = "0.3.0"
+SOURCE_URL = f"https://github.com/ddlp-cber/ddlp-pdftodxf-toolkit/tree/v{__version__}"

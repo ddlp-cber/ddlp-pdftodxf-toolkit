@@ -4,8 +4,9 @@
 # Auteur : Cyril Bertez
 # Dernière modif : 2026-11-27
 # Modifié par : Cyril Bertez
-# Version : 1.6.0
+# Version : 1.6.1
 # Modifications :
+# - 2026-11-27 : Lien vers le code source de la version affichée, à côté de la licence - CB
 # - 2026-11-27 : Enregistrement natif (callback save_export), route /rapport, route /historique - CB
 # - 2026-11-27 : Calques du PDF listés dans le résumé de chaque planche - CB
 # - 2026-11-27 : Export sans échelle sur demande explicite (champ sans_echelle de /exporter) - CB
@@ -46,7 +47,7 @@ import zipfile
 
 import pymupdf as fitz
 
-from ddlp_pdftodxf import __version__
+from ddlp_pdftodxf import SOURCE_URL, __version__
 from ddlp_pdftodxf.export_dxf import ecrire_dxf
 from ddlp_pdftodxf.planches import (
     Planche,
@@ -167,6 +168,7 @@ class Handler(BaseHTTPRequestHandler):
         if ressource:
             contenu = (ASSETS / ressource[0]).read_bytes()
             if ressource[0] == "index.html":
+                contenu = contenu.replace(b"__SOURCE_URL__", SOURCE_URL.encode())
                 contenu = contenu.replace(b"__VERSION__", __version__.encode())
                 if self.save_export is not None:
                     contenu = contenu.replace(b'<html lang="fr">', b'<html lang="fr" data-native-export>')
