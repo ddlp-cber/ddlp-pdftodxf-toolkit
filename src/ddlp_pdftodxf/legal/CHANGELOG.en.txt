@@ -1,0 +1,25 @@
+PDF 2 DXF Toolkit - Version history
+
+Edition: internal DDLP tool, GNU AGPL-3.0 licence (see LICENSE.txt).
+
+0.4.0 - local preparation, not distributed
+- Interface in French (default), English, German and Polish, with a language selector; engine
+  sentences are translated, an unknown sentence stays in French.
+- Use warning and version history available in four languages; the warning text of a DXF
+  without scale follows the chosen language.
+- Label of the Save As dialog in the interface language.
+- Windows application: “Check for updates” in the footer (automatic check at most once every 24 h,
+  link to the DDLP Lab site, no automatic download).
+
+0.3.0 - local preparation, not distributed
+- Generic engine: title block found from its labels, scale read strictly (building scales
+  only, refusal when ambiguous), dimension unit deduced and not assumed.
+- Scale verdict per sheet: verified, partly verified, suspect or not verified.
+- Named PDF layers copied as-is; colours, lineweights and dashed lines kept.
+- Export without scale on an explicit request (paper scale 1:1, in millimetres).
+- “View” and “Open in my PDF reader” buttons to look at a sheet before deciding.
+- Windows application: WebView2 window, saving of the DXF archive and the CSV report
+  through the Save As dialog.
+
+0.2.0 - local preparation, not distributed
+- First package for converting PDF sheets to DXF, and a command-line test tool.

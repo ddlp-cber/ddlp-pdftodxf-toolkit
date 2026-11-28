@@ -2,10 +2,11 @@
 # Fichier : __init__.py
 # Créé le : 2026-11-27
 # Auteur : Cyril Bertez
-# Dernière modif : 2026-11-27
+# Dernière modif : 2026-11-28
 # Modifié par : Cyril Bertez
-# Version : 1.0.2
+# Version : 1.0.3
 # Modifications :
+# - 2026-11-28 : Version 0.4.0 (interface multilingue, recherche de mise à jour) - CB
 # - 2026-11-27 : Adresse du code source de la version publiée (tag Git) - CB
 # - 2026-11-27 : Paquet d'essai PDF vers DXF - CB
 # - 2026-11-27 : Version 0.2.0 - CB
@@ -14,5 +15,5 @@
 
 """Conversion de planches PDF architecte vers DXF. Licence AGPL-3.0."""
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 SOURCE_URL = f"https://github.com/ddlp-cber/ddlp-pdftodxf-toolkit/tree/v{__version__}"

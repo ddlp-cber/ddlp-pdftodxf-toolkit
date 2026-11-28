@@ -1,0 +1,61 @@
+PDF 2 DXF Toolkit - OSTRZEŻENIE O UŻYTKOWANIU
+=============================================
+
+To ostrzeżenie uzupełnia licencję GNU AGPL-3.0 (zobacz LICENSE.txt), nie zmieniając jej.
+
+1. Charakter narzędzia
+
+PDF 2 DXF Toolkit to małe narzędzie opracowane przez DDLP na własne potrzeby, a potem
+udostępnione takim, jakie jest, bezpłatnie. Nie jest produktem handlowym, usługą ani oprogramowaniem certyfikowanym.
+Jest dostarczane bez jakiejkolwiek gwarancji, zgodnie z artykułami 15 i 16
+licencji AGPL-3.0.
+
+2. Co robi narzędzie
+
+- Czyta arkusze niezabezpieczonego PDF wektorowego z programu do rysowania lub CAD.
+- Czyta skalę w tabliczce (albo, w razie braku, na rysunku), potem kopiuje kreski
+  wektorowe do DXF w rzeczywistych milimetrach.
+- Porównuje wymiary liczbowe arkusza z długościami odcinków, aby powiedzieć, czy odczytana
+  skala jest spójna, i to pokazuje (sprawdzona, częściowa, podejrzana albo niesprawdzona).
+- Rozpoznawane etykiety tabliczki są francuskie. Pojedyncza skala zapisana jako 1:n
+  (z dwukropkiem) jest czytana także bez tych etykiet; numer rysunku i tytuł
+  nie służą wtedy do nazwania pliku DXF.
+
+3. Czego narzędzie świadomie odmawia
+
+Narzędzie woli nie wytworzyć nic niż wytworzyć fałszywy DXF. Odrzuca albo blokuje:
+
+- strony bez pewnej skali: skala nieobecna, dziesiętna (na przykład « 1:1,54 »),
+  spoza listy skal budowlanych (1:1, 1:2, 1:5, 1:10, 1:20, 1:25, 1:50, 1:100,
+  1:200, 1:250, 1:500) albo kilka różnych skal na tej samej stronie;
+- strony bez czytelnego tekstu (tekst zamieniony w kreski, eksport bez tabliczki), poza żądanym eksportem bez skali;
+- strony tytułowe, fotografie oraz tła mapy lub obrazu.
+
+Narzędzie nigdy nie zgaduje skali i nie pozwala jej wpisać: to, co nie jest pewne, nie jest konwertowane.
+
+Wyjątek na wyraźne żądanie: strona wektorowa odrzucona wyłącznie dlatego, że jej skali nie udało się
+odczytać (tekst zamieniony w kreski, skala nieobecna, dziesiętna lub niejednoznaczna) może być eksportowana « bez skali ». DXF jest
+wtedy w skali papieru (1:1, w mm), jego nazwa kończy się na _SANS-ECHELLE i niesie tekst ostrzeżenia na
+warstwie AVERTISSEMENT. Kontrola wymiarów jest niemożliwa: zmierz znany wymiar w programie CAD i
+przeskaluj rysunek samodzielnie przed użyciem. Strony tytułowe, obrazy i tła map pozostają wyłączone.
+
+4. Czego narzędzie nie gwarantuje
+
+- DXF jest kopią kresek PDF. Nie jest rysunkiem wykonawczym ani inwentaryzacją.
+- Skala zakłada, że PDF wydrukowano w 100 % na formacie oryginalnym. PDF
+  zmniejszony lub powiększony później daje DXF w fałszywej skali, której narzędzie nie zawsze wykryje.
+- Kontrola wymiarów obejmuje tylko wymiary, które potrafi przypisać do odcinka. Arkusz
+  « niesprawdzony » nie jest arkuszem fałszywym: po prostu nie mógł zostać sprawdzony.
+- Wypełnienia są eksportowane jako kontury, obrazy nie są konwertowane, krzywe
+  są przybliżane odcinkami.
+
+5. Twoja odpowiedzialność
+
+Przed każdym użyciem DXF (studium, przedmiar, wykonanie, rysunek wykonawczy) zmierz w
+programie CAD znany wymiar arkusza i porównaj go z rysunkiem oryginalnym.
+Użytkownik pozostaje wyłącznie odpowiedzialny za użycie wytworzonych plików.
+
+6. Poufność
+
+Narzędzie działa na Twoim komputerze. PDF są czytane lokalnie, nie są wysyłane
+do Internetu i nie są zmieniane. Pliki tymczasowe są usuwane przy zamknięciu albo po kilku godzinach.

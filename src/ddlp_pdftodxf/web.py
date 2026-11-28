@@ -2,10 +2,12 @@
 # Fichier : web.py
 # Créé le : 2026-11-27
 # Auteur : Cyril Bertez
-# Dernière modif : 2026-11-27
+# Dernière modif : 2026-11-28
 # Modifié par : Cyril Bertez
-# Version : 1.6.1
+# Version : 1.8.0
 # Modifications :
+# - 2026-11-28 : Route /mise-a-jour (recherche de version, application Windows) - CB
+# - 2026-11-28 : Catalogue de langues, avertissement et historique traduits, langue du DXF sans échelle - CB
 # - 2026-11-27 : Lien vers le code source de la version affichée, à côté de la licence - CB
 # - 2026-11-27 : Enregistrement natif (callback save_export), route /rapport, route /historique - CB
 # - 2026-11-27 : Calques du PDF listés dans le résumé de chaque planche - CB
@@ -49,6 +51,7 @@ import pymupdf as fitz
 
 from ddlp_pdftodxf import SOURCE_URL, __version__
 from ddlp_pdftodxf.export_dxf import ecrire_dxf
+from ddlp_pdftodxf.langues import catalogue, langue_code
 from ddlp_pdftodxf.planches import (
     Planche,
     analyser,
@@ -59,6 +62,7 @@ from ddlp_pdftodxf.planches import (
     nom_dxf,
     slug,
 )
+from ddlp_pdftodxf.updates import VerificateurMiseAJour
 
 ASSETS = Path(__file__).parent / "web_assets"
 LEGAL = Path(__file__).parent / "legal"
@@ -68,6 +72,8 @@ PREFIXE_TEMP = "pdftodxf-"
 # Les dossiers temporaires laissés par une fermeture brutale sont purgés au démarrage suivant.
 AGE_PURGE_S = 6 * 3600
 logger = logging.getLogger("ddlp_pdftodxf.web")
+# Langue de la requête en cours, lue par la boîte « Enregistrer sous » de l'application Windows.
+_langue_fil = threading.local()
 
 _SESSIONS: OrderedDict[str, Session] = OrderedDict()
 _VERROU = threading.Lock()
@@ -147,11 +153,18 @@ def main() -> None:
 class Handler(BaseHTTPRequestHandler):
     server: ThreadingHTTPServer
 
-    def __init__(self, *args: object, save_export: Callable[[Path, str], str | None] | None = None) -> None:
+    def __init__(
+        self,
+        *args: object,
+        save_export: Callable[[Path, str], str | None] | None = None,
+        verificateur: VerificateurMiseAJour | None = None,
+    ) -> None:
         # save_export(source, nom) ouvre « Enregistrer sous » (application Windows) et renvoie le nom
         # enregistré, ou None si l'utilisateur annule. Sans callback, le navigateur télécharge les fichiers.
+        # verificateur active la recherche de mise à jour du pied de page (application Windows).
         # Les attributs sont posés avant super().__init__, qui traite la requête.
         self.save_export = save_export
+        self.verificateur = verificateur
         super().__init__(*args)  # type: ignore[arg-type]
 
     def log_message(self, format: str, *args: object) -> None:
@@ -170,8 +183,13 @@ class Handler(BaseHTTPRequestHandler):
             if ressource[0] == "index.html":
                 contenu = contenu.replace(b"__SOURCE_URL__", SOURCE_URL.encode())
                 contenu = contenu.replace(b"__VERSION__", __version__.encode())
+                attributs = b""
                 if self.save_export is not None:
-                    contenu = contenu.replace(b'<html lang="fr">', b'<html lang="fr" data-native-export>')
+                    attributs += b" data-native-export"
+                if self.verificateur is not None:
+                    attributs += b" data-updates"
+                if attributs:
+                    contenu = contenu.replace(b'<html lang="fr">', b'<html lang="fr"' + attributs + b">")
             self._envoyer(200, contenu, ressource[1])
             return
         if chemin.startswith("/vignette/"):
@@ -180,16 +198,21 @@ class Handler(BaseHTTPRequestHandler):
         if chemin.startswith("/pdf/"):
             self._pdf(chemin)
             return
+        if chemin == "/textes.json":
+            self._envoyer(200, json.dumps(catalogue(), ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8")
+            return
         documents = {
-            "/licence": "LICENSE.txt",
-            "/notices": "NOTICES.txt",
-            "/avertissement": "AVERTISSEMENT.txt",
-            "/historique": "CHANGELOG.txt",
+            "/licence": "LICENSE",
+            "/notices": "NOTICES",
+            "/avertissement": "AVERTISSEMENT",
+            "/historique": "CHANGELOG",
         }
         document = documents.get(chemin)
-        if document and (LEGAL / document).is_file():
-            self._envoyer(200, (LEGAL / document).read_bytes(), "text/plain; charset=utf-8")
-            return
+        if document:
+            fichier = _fichier_legal(document, self._langue())
+            if fichier.is_file():
+                self._envoyer(200, fichier.read_bytes(), "text/plain; charset=utf-8")
+                return
         self.send_error(404)
 
     def do_POST(self) -> None:
@@ -208,6 +231,8 @@ class Handler(BaseHTTPRequestHandler):
                 self._ouvrir()
             elif chemin == "/rapport" and self.save_export is not None:
                 self._rapport()
+            elif chemin == "/mise-a-jour" and self.verificateur is not None:
+                self._mise_a_jour()
             else:
                 self.send_error(404)
         except ValueError as exc:
@@ -228,6 +253,15 @@ class Handler(BaseHTTPRequestHandler):
 
     def _origine_locale(self) -> bool:
         return self.headers.get("Origin") == f"http://127.0.0.1:{self.server.server_port}"
+
+    def _langue(self) -> str:
+        """Langue demandée par l'interface : paramètre lang, sinon l'en-tête X-Langue."""
+        brut = parse_qs(urlsplit(self.path).query).get("lang", [""])[0]
+        return langue_code(brut or self.headers.get("X-Langue"))
+
+    def _langue_export(self, demande: dict[str, object]) -> str:
+        """Langue du texte écrit dans un DXF sans échelle. Sans champ, l'en-tête, sinon le français."""
+        return langue_code(demande.get("langue") or self.headers.get("X-Langue"))
 
     def _audit(self) -> None:
         nom = _nom_pdf(self)
@@ -292,7 +326,7 @@ class Handler(BaseHTTPRequestHandler):
                     retenues.append(planche)
                     if not planche.segments and not planche.polylignes:
                         raise ValueError(f"{nom_planche} : aucun tracé vectoriel lu, export refusé.")
-                archive, noms = _archive(retenues)
+                archive, noms = _archive(retenues, self._langue_export(demande))
             finally:
                 for planche in session.planches:
                     planche.sans_echelle = False
@@ -324,6 +358,25 @@ class Handler(BaseHTTPRequestHandler):
         contenu = self._lire_corps(5 * 1024 * 1024)
         self._enregistrer_natif(contenu, nom)
 
+    def _mise_a_jour(self) -> None:
+        """Répond {} (à jour) ou {version, url}. Échec réseau ou manifeste invalide : 503, sans détail."""
+        assert self.verificateur is not None
+        automatique = parse_qs(urlsplit(self.path).query).get("auto") == ["1"]
+        # Le corps de la requête, vide, est lu pour garder la connexion saine.
+        try:
+            taille = int(self.headers.get("Content-Length", "0") or 0)
+        except ValueError:
+            taille = 0
+        if 0 < taille <= 1024:
+            self.rfile.read(taille)
+        try:
+            resultat = self.verificateur.verifier(automatique=automatique)
+        except (OSError, ValueError) as exc:
+            logger.info("Vérification de version indisponible : %s", exc)
+            self._envoyer(503, _json({"error": "Vérification indisponible."}), "application/json; charset=utf-8")
+            return
+        self._envoyer(200, _json(dict(resultat)), "application/json; charset=utf-8")
+
     def _enregistrer_natif(self, contenu: bytes, nom: str) -> None:
         """Passe le fichier au callback d'enregistrement et répond {fichier} ou {annule}."""
         assert self.save_export is not None
@@ -332,7 +385,11 @@ class Handler(BaseHTTPRequestHandler):
             source = dossier / nom
             source.write_bytes(contenu)
             try:
-                enregistre = self.save_export(source, nom)
+                _langue_fil.code = self._langue()
+                try:
+                    enregistre = self.save_export(source, nom)
+                finally:
+                    _langue_fil.code = ""
             except OSError as exc:
                 logger.exception("Enregistrement impossible (%s)", nom)
                 raise ValueError("L'enregistrement a échoué. Vérifiez le dossier choisi, puis réessayez.") from exc
@@ -624,7 +681,21 @@ def _png(session: Session, page: int) -> bytes:
     return contenu
 
 
-def _archive(planches: list[Planche]) -> tuple[bytes, list[str]]:
+def langue_du_fil() -> str:
+    """Langue de la requête qui enregistre, pour le libellé de la boîte de dialogue Windows."""
+    return langue_code(getattr(_langue_fil, "code", ""))
+
+
+def _fichier_legal(nom: str, langue: str) -> Path:
+    """Avertissement et historique existent en quatre langues. Licence et notices restent uniques."""
+    if langue != "fr" and nom in {"AVERTISSEMENT", "CHANGELOG"}:
+        traduit = LEGAL / f"{nom}.{langue}.txt"
+        if traduit.is_file():
+            return traduit
+    return LEGAL / f"{nom}.txt"
+
+
+def _archive(planches: list[Planche], langue: str = "fr") -> tuple[bytes, list[str]]:
     tampon = io.BytesIO()
     noms: list[str] = []
     vus: dict[str, int] = {}
@@ -638,7 +709,7 @@ def _archive(planches: list[Planche]) -> tuple[bytes, list[str]]:
                 nom = f"{radical}-{compte}.{extension}"
             destination = Path(tempfile.mkdtemp(prefix="pdftodxf-dxf-")) / nom
             try:
-                ecrire_dxf(planche, destination)
+                ecrire_dxf(planche, destination, langue)
                 archive.write(destination, nom)
             finally:
                 shutil.rmtree(destination.parent, ignore_errors=True)

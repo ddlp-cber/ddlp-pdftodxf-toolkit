@@ -1,0 +1,61 @@
+PDF 2 DXF Toolkit - USE WARNING
+===============================
+
+This warning supplements the GNU AGPL-3.0 licence (see LICENSE.txt) without modifying it.
+
+1. Nature of the tool
+
+PDF 2 DXF Toolkit is a small tool developed by DDLP for its own needs, then shared
+as is, free of charge. It is not a commercial product, nor a service, nor certified software.
+It is supplied without warranty of any kind, as provided by sections 15 and 16 of the
+AGPL-3.0 licence.
+
+2. What the tool does
+
+- It reads the sheets of an unprotected vector PDF produced by a drawing or CAD program.
+- It reads the scale in the title block (or, failing that, in the drawing), then copies the
+  vector strokes into a DXF in real millimetres.
+- It compares the numeric dimensions on the sheet with the lengths of the lines to say whether
+  the scale read is consistent, and it displays that (verified, partial, suspect or not verified).
+- The title-block labels it recognises are the French ones. A single scale written 1:n
+  (with a colon) is still read without those labels; the drawing number and the title are
+  then not used to name the DXF file.
+
+3. What the tool deliberately refuses
+
+The tool would rather produce nothing than produce a wrong DXF. It sets aside or blocks:
+
+- pages without a certain scale: missing scale, decimal scale (for example "1:1,54"),
+  outside the list of building scales (1:1, 1:2, 1:5, 1:10, 1:20, 1:25, 1:50, 1:100,
+  1:200, 1:250, 1:500), or several different scales on the same page;
+- pages with no readable text (text turned into strokes, export without a title block), except when export without scale is requested;
+- cover sheets, photographs and map or image backgrounds.
+
+The tool never guesses a scale and does not allow one to be typed: what is not certain is not converted.
+
+Exception, on an explicit request: a vector page set aside only because its scale could not be
+read (text turned into strokes, missing, decimal or ambiguous scale) can be exported "without scale". The DXF is
+then at paper scale (1:1, in mm), its name ends with _SANS-ECHELLE and it carries a warning text on
+the AVERTISSEMENT layer. Dimensions cannot be checked: measure a known dimension in your CAD program and
+scale the drawing yourself before any use. Cover sheets, images and map backgrounds stay excluded.
+
+4. What the tool does not guarantee
+
+- The DXF is a copy of the PDF strokes. It is not a working drawing or a survey.
+- The scale assumes that the PDF was printed at 100% on its original size. A PDF
+  reduced or enlarged afterwards gives a DXF at a wrong scale, which the tool cannot always detect.
+- The dimension check only covers the dimensions it can match to a line. A sheet
+  "not verified" is not a wrong sheet: it simply could not be checked.
+- Fills are exported as outlines, images are not converted, curves
+  are approximated by segments.
+
+5. Your responsibility
+
+Before any use of the DXF (study, quantity take-off, fabrication, working drawing), measure in
+your CAD program a known dimension of the sheet and compare it with the original drawing.
+The user remains solely responsible for the use made of the files produced.
+
+6. Confidentiality
+
+The tool runs on your computer. PDFs are read locally, are not sent over
+the Internet and are not modified. Temporary files are deleted on exit or after a few hours.

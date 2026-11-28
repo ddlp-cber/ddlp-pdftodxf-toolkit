@@ -2,10 +2,12 @@
 # Fichier : desktop.py
 # Créé le : 2026-11-27
 # Auteur : Cyril Bertez
-# Dernière modif : 2026-11-27
+# Dernière modif : 2026-11-28
 # Modifié par : Cyril Bertez
-# Version : 1.0.0
+# Version : 1.2.0
 # Modifications :
+# - 2026-11-28 : Recherche de mise à jour dans le pied de page (état dans le dossier de données) - CB
+# - 2026-11-28 : Libellé de la boîte « Enregistrer sous » dans la langue de l'interface - CB
 # - 2026-11-27 : Fenêtre Windows (WebView2 via pywebview) pour l'interface locale - CB
 # =====================================================
 
@@ -70,6 +72,7 @@ def main() -> int:
 
         from ddlp_pdftodxf import __version__
         from ddlp_pdftodxf import web
+        from ddlp_pdftodxf.updates import VerificateurMiseAJour
 
         journal = configurer_journal()
         logger.info("%s %s démarre (journal : %s)", TITLE, __version__, journal)
@@ -82,10 +85,10 @@ def main() -> int:
         def choisir_destination(source: Path, nom: str) -> str | None:
             from System import Action  # type: ignore[import-not-found]
 
-            if nom.lower().endswith(".zip"):
-                types = ("Archive ZIP de DXF (*.zip)",)
-            else:
-                types = ("Rapport CSV (*.csv)",)
+            from ddlp_pdftodxf.langues import filtre_fichier
+
+            archive = nom.lower().endswith(".zip")
+            types = (filtre_fichier(web.langue_du_fil(), archive),)
             choix: list[str] = []
 
             def afficher() -> None:
@@ -99,7 +102,8 @@ def main() -> int:
             window.native.Invoke(Action(afficher))
             return enregistrer_copie(source, Path(choix[0])) if choix else None
 
-        gestionnaire = partial(web.Handler, save_export=choisir_destination)
+        verificateur = VerificateurMiseAJour(dossier_donnees() / "updates.json")
+        gestionnaire = partial(web.Handler, save_export=choisir_destination, verificateur=verificateur)
         with ThreadingHTTPServer(("127.0.0.1", 0), gestionnaire) as serveur:
             url = f"http://127.0.0.1:{serveur.server_port}/"
             window = webview.create_window(

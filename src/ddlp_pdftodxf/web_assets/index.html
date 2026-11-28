@@ -8,43 +8,53 @@
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="https://ddlp.ovh/" target="_blank" rel="noopener noreferrer" aria-label="DDLP Lab, ouvrir le site dans un nouvel onglet"><span class="mark">DDLP</span><span class="brand-slash" aria-hidden="true">/</span><span>LAB</span></a>
+  <a class="brand" href="https://ddlp.ovh/" target="_blank" rel="noopener noreferrer" data-i18n-aria="aria.marque" aria-label="DDLP Lab, ouvrir le site dans un nouvel onglet"><span class="mark">DDLP</span><span class="brand-slash" aria-hidden="true">/</span><span>LAB</span></a>
   <div class="header-controls">
-    <span class="local">Exécution locale</span>
+    <label class="langue">
+      <span class="sr" id="langue-label" data-i18n="langue">Langue</span>
+      <select id="langue" aria-labelledby="langue-label">
+        <option value="fr">Français</option>
+        <option value="en">English</option>
+        <option value="de">Deutsch</option>
+        <option value="pl">Polski</option>
+      </select>
+    </label>
+    <span class="local" data-i18n="local">Exécution locale</span>
     <span class="version">v__VERSION__</span>
   </div>
 </header>
 <main>
   <div class="intro">
     <h1>PDF 2 DXF <em>Toolkit</em></h1>
-    <p>Identifiez les planches à convertir, corrigez le tri, puis enregistrez un DXF par planche retenue.</p>
+    <p data-i18n="intro">Identifiez les planches à convertir, corrigez le tri, puis enregistrez un DXF par planche retenue.</p>
   </div>
-  <aside class="avis" aria-label="Avertissement d’usage">
-    <strong>Outil interne DDLP, partagé tel quel.</strong>
-    Il ne convertit que les planches dont l’échelle est certaine et refuse le reste. Vérifiez toujours une cote connue dans votre CAO avant d’utiliser un DXF.
-    <a href="/avertissement" target="_blank" rel="noopener noreferrer">Lire l’avertissement complet (TXT)</a>
+  <aside class="avis" data-i18n-aria="avis.aria" aria-label="Avertissement d’usage">
+    <strong data-i18n="avis.titre">Outil interne DDLP, partagé tel quel.</strong>
+    <span data-i18n="avis.corps">Il ne convertit que les planches dont l’échelle est certaine et refuse le reste. Vérifiez toujours une cote connue dans votre CAO avant d’utiliser un DXF.</span>
+    <a data-i18n="avis.lien" data-lien-legal="/avertissement" href="/avertissement" target="_blank" rel="noopener noreferrer">Lire l’avertissement complet (TXT)</a>
   </aside>
+  <aside class="avis bandeau" id="bandeau-langue" hidden></aside>
   <section class="drop" id="drop">
     <div class="drop-icon" aria-hidden="true">↥</div>
     <div>
-      <h2>Déposez un PDF de planches</h2>
-      <p>ou sélectionnez un fichier sur cet ordinateur. PDF vectoriel, non protégé.</p>
+      <h2 data-i18n="drop.titre">Déposez un PDF de planches</h2>
+      <p data-i18n="drop.texte">ou sélectionnez un fichier sur cet ordinateur. PDF vectoriel, non protégé.</p>
     </div>
     <input class="file-input" id="file" type="file" accept=".pdf,application/pdf">
-    <label class="button" for="file"><span>Choisir un PDF</span><span aria-hidden="true">↗</span></label>
+    <label class="button" for="file"><span data-i18n="drop.bouton">Choisir un PDF</span><span aria-hidden="true">↗</span></label>
   </section>
   <p id="status" class="status" role="status" aria-live="polite">Le PDF reste sur cet ordinateur. La lecture ne modifie pas le fichier.</p>
   <section id="travail" hidden>
     <div class="section-head">
       <div>
-        <p class="eyebrow">Planches</p>
+        <p class="eyebrow" data-i18n="eyebrow.planches">Planches</p>
         <h2 id="filename"></h2>
       </div>
-      <button class="button secondary" id="rapport" type="button"><span>Rapport CSV</span><span aria-hidden="true">↓</span></button>
+      <button class="button secondary" id="rapport" type="button"><span data-i18n="rapport">Rapport CSV</span><span aria-hidden="true">↓</span></button>
     </div>
     <div class="metrics" id="metrics"></div>
     <div class="toolbar">
-      <button class="text-button" id="retablir" type="button">Revenir au tri proposé</button>
+      <button class="text-button" id="retablir" type="button" data-i18n="retablir">Revenir au tri proposé</button>
     </div>
     <div id="planches" class="planches"></div>
     <div class="prepare-footer">
@@ -56,27 +66,32 @@
     </div>
   </section>
   <footer class="site-credit">
-    <div><strong>Un outil DDLP Lab</strong><span>Développé par Cyril Bertez</span></div>
+    <div><strong data-i18n="credit.titre">Un outil DDLP Lab</strong><span data-i18n="credit.auteur">Développé par Cyril Bertez</span></div>
     <div class="legal">
-      <a href="/avertissement" target="_blank" rel="noopener noreferrer">Avertissement d’usage (TXT)</a>
-      <a href="/historique" target="_blank" rel="noopener noreferrer">Historique des versions (TXT)</a>
-      <a href="/licence" target="_blank" rel="noopener noreferrer">Licence AGPL-3.0 (TXT)</a>
-      <a href="__SOURCE_URL__" target="_blank" rel="noopener noreferrer">Code source (v__VERSION__)</a>
-      <a href="/notices" target="_blank" rel="noopener noreferrer">Composants open source et remerciements (TXT)</a>
+      <div class="maj" id="maj" hidden>
+        <button class="text-button" id="maj-bouton" type="button" data-i18n="maj.bouton">Rechercher une mise à jour</button>
+        <span class="maj-statut" id="maj-statut" role="status" aria-live="polite"></span>
+        <a class="maj-lien" id="maj-lien" href="#" target="_blank" rel="noopener noreferrer" hidden></a>
+      </div>
+      <a data-i18n="lien.avertissement" data-lien-legal="/avertissement" href="/avertissement" target="_blank" rel="noopener noreferrer">Avertissement d’usage (TXT)</a>
+      <a data-i18n="lien.historique" data-lien-legal="/historique" href="/historique" target="_blank" rel="noopener noreferrer">Historique des versions (TXT)</a>
+      <a data-i18n="lien.licence" href="/licence" target="_blank" rel="noopener noreferrer">Licence AGPL-3.0 (TXT)</a>
+      <a data-i18n="lien.source" href="__SOURCE_URL__" target="_blank" rel="noopener noreferrer">Code source (v__VERSION__)</a>
+      <a data-i18n="lien.notices" href="/notices" target="_blank" rel="noopener noreferrer">Composants open source et remerciements (TXT)</a>
     </div>
   </footer>
 </main>
 <dialog id="confirm">
   <form method="dialog">
-    <p class="eyebrow">Enregistrement</p>
-    <h3 id="confirm-title">Enregistrer les DXF</h3>
+    <p class="eyebrow" data-i18n="confirm.eyebrow">Enregistrement</p>
+    <h3 id="confirm-title" data-i18n="confirm.titre">Enregistrer les DXF</h3>
     <ul id="confirm-list"></ul>
     <p class="alerte" id="confirm-warning" hidden></p>
     <p class="alerte" id="confirm-sans-echelle" hidden></p>
     <p class="hint" id="confirm-hint">Le navigateur télécharge une archive de ces fichiers. Le PDF source n’est pas modifié.</p>
     <div class="dialog-actions">
-      <button class="button secondary" value="cancel">Annuler</button>
-      <button class="button" value="ok">Enregistrer</button>
+      <button class="button secondary" value="cancel" data-i18n="annuler">Annuler</button>
+      <button class="button" value="ok" data-i18n="enregistrer">Enregistrer</button>
     </div>
   </form>
 </dialog>

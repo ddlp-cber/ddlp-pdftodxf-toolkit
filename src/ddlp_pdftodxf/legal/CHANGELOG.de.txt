@@ -1,0 +1,25 @@
+PDF 2 DXF Toolkit - Versionshistorie
+
+Ausgabe: internes DDLP-Werkzeug, Lizenz GNU AGPL-3.0 (siehe LICENSE.txt).
+
+0.4.0 - lokale Vorbereitung, nicht verteilt
+- Oberfläche auf Französisch (Standard), Englisch, Deutsch und Polnisch mit Sprachauswahl; die
+  Sätze der Engine sind übersetzt, ein unbekannter Satz bleibt auf Französisch.
+- Nutzungshinweis und Versionshistorie in vier Sprachen; der Hinweistext eines DXF ohne Maßstab
+  folgt der gewählten Sprache.
+- Beschriftung des Dialogs « Speichern unter » in der Sprache der Oberfläche.
+- Windows-Anwendung: « Nach Updates suchen » in der Fußzeile (automatische Prüfung höchstens
+  alle 24 Stunden, Link zur Website von DDLP Lab, kein automatischer Download).
+
+0.3.0 - lokale Vorbereitung, nicht verteilt
+- Allgemeine Engine: Schriftfeld an seinen Bezeichnungen erkannt, Maßstab streng gelesen (nur
+  Gebäudemaßstäbe, Ablehnung bei Mehrdeutigkeit), Maßeinheit abgeleitet und nicht angenommen.
+- Maßstabsurteil je Plan: geprüft, teilweise geprüft, zweifelhaft oder nicht geprüft.
+- Benannte PDF-Layer unverändert übernommen; Farben, Strichstärken und Strichlinien behalten.
+- Export ohne Maßstab auf ausdrückliche Anforderung (Papiermaßstab 1:1, in Millimetern).
+- Schaltflächen « Ansehen » und « In meinem PDF-Programm öffnen », um einen Plan vor der Entscheidung anzusehen.
+- Windows-Anwendung: WebView2-Fenster, Speichern des DXF-Archivs und des CSV-Berichts
+  über den Dialog « Speichern unter ».
+
+0.2.0 - lokale Vorbereitung, nicht verteilt
+- Erstes Paket zur Umwandlung von PDF-Plänen nach DXF und Prüfwerkzeug auf der Befehlszeile.

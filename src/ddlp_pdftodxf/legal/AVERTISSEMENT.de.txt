@@ -1,0 +1,61 @@
+PDF 2 DXF Toolkit - NUTZUNGSHINWEIS
+===================================
+
+Dieser Hinweis ergänzt die GNU-AGPL-3.0-Lizenz (siehe LICENSE.txt), ohne sie zu ändern.
+
+1. Art des Werkzeugs
+
+PDF 2 DXF Toolkit ist ein kleines Werkzeug, das DDLP für den eigenen Bedarf entwickelt
+und dann unverändert, unentgeltlich geteilt hat. Es ist weder ein Handelsprodukt noch ein Dienst noch eine zertifizierte Software.
+Es wird ohne jede Gewähr bereitgestellt, wie die Abschnitte 15 und 16 der
+AGPL-3.0-Lizenz vorsehen.
+
+2. Was das Werkzeug tut
+
+- Es liest die Pläne eines ungeschützten Vektor-PDF aus einem Zeichen- oder CAD-Programm.
+- Es liest den Maßstab im Schriftfeld (oder ersatzweise in der Zeichnung) und überträgt die
+  Vektorstriche in ein DXF in echten Millimetern.
+- Es vergleicht die Zahlenmaße des Plans mit den Längen der Linien, um zu sagen, ob der
+  gelesene Maßstab stimmig ist, und zeigt das an (geprüft, teilweise, zweifelhaft oder nicht geprüft).
+- Die erkannten Schriftfeldbezeichnungen sind die französischen. Ein einzelner Maßstab 1:n
+  (mit Doppelpunkt) wird auch ohne diese Bezeichnungen gelesen; Plannummer und Titel
+  dienen dann nicht dazu, die DXF-Datei zu benennen.
+
+3. Was das Werkzeug bewusst ablehnt
+
+Das Werkzeug erzeugt lieber nichts als ein falsches DXF. Es verwirft oder blockiert:
+
+- Seiten ohne sicheren Maßstab: fehlender Maßstab, dezimaler Maßstab (zum Beispiel « 1:1,54 »),
+  außerhalb der Liste der Gebäudemaßstäbe (1:1, 1:2, 1:5, 1:10, 1:20, 1:25, 1:50, 1:100,
+  1:200, 1:250, 1:500) oder mehrere verschiedene Maßstäbe auf derselben Seite;
+- Seiten ohne lesbaren Text (in Linien umgewandelter Text, Export ohne Schriftfeld), außer wenn der Export ohne Maßstab verlangt wird;
+- Deckblätter, Fotos und Karten- oder Bildhintergründe.
+
+Das Werkzeug erfindet nie einen Maßstab und lässt keinen eingeben: was nicht sicher ist, wird nicht umgewandelt.
+
+Ausnahme auf ausdrückliche Anforderung: eine Vektorseite, die nur verworfen wurde, weil ihr Maßstab nicht
+gelesen werden konnte (in Linien umgewandelter Text, fehlender, dezimaler oder mehrdeutiger Maßstab), kann « ohne Maßstab » exportiert werden. Das DXF liegt
+dann im Papiermaßstab vor (1:1, in mm), sein Name endet auf _SANS-ECHELLE und es trägt einen Hinweistext auf
+dem Layer AVERTISSEMENT. Eine Maßkontrolle ist nicht möglich: messen Sie ein bekanntes Maß in Ihrer CAD-Software und
+skalieren Sie die Zeichnung selbst vor jeder Verwendung. Deckblätter, Bilder und Kartenhintergründe bleiben ausgeschlossen.
+
+4. Was das Werkzeug nicht zusichert
+
+- Das DXF ist eine Kopie der PDF-Striche. Es ist weder eine Ausführungszeichnung noch eine Aufnahme.
+- Der Maßstab setzt voraus, dass das PDF zu 100 % auf seinem Originalformat gedruckt wurde. Ein nachträglich
+  verkleinertes oder vergrößertes PDF ergibt ein DXF in einem falschen Maßstab, den das Werkzeug nicht immer erkennen kann.
+- Die Maßkontrolle erfasst nur die Maße, die es einer Linie zuordnen kann. Ein Plan
+  « nicht geprüft » ist kein falscher Plan: er konnte einfach nicht geprüft werden.
+- Füllungen werden als Konturen exportiert, Bilder werden nicht umgewandelt, Kurven
+  werden durch Segmente angenähert.
+
+5. Ihre Verantwortung
+
+Messen Sie vor jeder Verwendung des DXF (Studie, Mengenermittlung, Fertigung, Ausführungsplan)
+in Ihrer CAD-Software ein bekanntes Maß des Plans und vergleichen Sie es mit der Originalzeichnung.
+Der Benutzer bleibt allein verantwortlich für den Gebrauch der erzeugten Dateien.
+
+6. Vertraulichkeit
+
+Das Werkzeug läuft auf Ihrem Computer. Die PDF werden lokal gelesen, nicht über
+das Internet gesendet und nicht verändert. Temporäre Dateien werden beim Beenden oder nach einigen Stunden gelöscht.

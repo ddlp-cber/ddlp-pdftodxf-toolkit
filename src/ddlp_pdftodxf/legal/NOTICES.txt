@@ -2,7 +2,7 @@ PDF 2 DXF Toolkit - Composants open source et remerciements
 
 Ce logiciel est distribué sous licence GNU Affero General Public License v3.0 (voir LICENSE.txt).
 Le code source de cette version est disponible à l'adresse
-https://github.com/ddlp-cber/ddlp-pdftodxf-toolkit/tree/v0.3.0
+https://github.com/ddlp-cber/ddlp-pdftodxf-toolkit/tree/v0.4.0
 Il s'appuie sur les composants suivants, lus dans les paquets installés au moment de la génération.
 
 - bottle 0.13.4
@@ -72,7 +72,7 @@ Il s'appuie sur les composants suivants, lus dans les paquets installés au mome
 
 PyMuPDF et MuPDF (Artifex Software) sont sous licence AGPL-3.0 : c'est la raison pour laquelle
 PDF 2 DXF Toolkit est lui-même publié sous AGPL-3.0.
-Code source de cette version : https://github.com/ddlp-cber/ddlp-pdftodxf-toolkit/tree/v0.3.0
+Code source de cette version : https://github.com/ddlp-cber/ddlp-pdftodxf-toolkit/tree/v0.4.0
 
 Composants incorporés à l'application Windows
 

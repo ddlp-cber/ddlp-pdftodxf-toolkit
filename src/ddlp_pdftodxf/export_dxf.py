@@ -2,10 +2,11 @@
 # Fichier : export_dxf.py
 # Créé le : 2026-11-27
 # Auteur : Cyril Bertez
-# Dernière modif : 2026-11-27
+# Dernière modif : 2026-11-28
 # Modifié par : Cyril Bertez
-# Version : 1.4.0
+# Version : 1.5.0
 # Modifications :
+# - 2026-11-28 : Avertissement « sans échelle » du DXF dans la langue de l'interface - CB
 # - 2026-11-27 : Calques du PDF repris tels quels, épaisseur, pointillés et couleur de texte conservés - CB
 # - 2026-11-27 : Export sans échelle (1:1 papier) avec texte d'avertissement sur le calque AVERTISSEMENT - CB
 # - 2026-11-27 : Calque CARTOUCHE pour le cartouche de la planche - CB
@@ -32,6 +33,7 @@ from ezdxf.colors import rgb2int
 from ezdxf.enums import TextEntityAlignment
 from ezdxf.lldxf.const import VALID_DXF_LINEWEIGHTS
 
+from ddlp_pdftodxf.langues import texte_sans_echelle
 from ddlp_pdftodxf.planches import PT_VERS_MM, Attributs, Planche, vers_mm
 
 CALQUES_OUTIL = (("GEO", 7), ("REMPLI", 8), ("CARTOUCHE", 9), ("COTE", 1), ("NIVEAU", 3), ("TEXTE", 4))
@@ -118,8 +120,12 @@ def _attributs_dxf(
     return donnees
 
 
-def ecrire_dxf(planche: Planche, chemin: Path) -> None:
-    """Écrit une planche déjà filtrée. L'échelle doit être connue."""
+def ecrire_dxf(planche: Planche, chemin: Path, langue: str = "fr") -> None:
+    """Écrit une planche déjà filtrée. L'échelle doit être connue.
+
+    langue ne change que le texte d'avertissement d'un export sans échelle.
+    Sans argument, ce texte reste le français d'origine.
+    """
     echelle = planche.echelle_export
     if echelle is None:
         raise ValueError(f"{planche.identifiant or planche.page} : échelle absente")
@@ -163,18 +169,17 @@ def ecrire_dxf(planche: Planche, chemin: Path) -> None:
         )
         entite.set_placement((x_mm, y_mm), align=TextEntityAlignment.LEFT)
     if planche.sans_echelle:
-        _avertissement_sans_echelle(document, planche)
+        _avertissement_sans_echelle(document, planche, langue)
     document.saveas(chemin)
 
 
-def _avertissement_sans_echelle(document: ezdxf.document.Drawing, planche: Planche) -> None:
+def _avertissement_sans_echelle(document: ezdxf.document.Drawing, planche: Planche, langue: str) -> None:
     """Texte d'avertissement dans le fichier : il reste avec le DXF même si celui-ci est renommé."""
     if not document.layers.has_entry("AVERTISSEMENT"):
         document.layers.add("AVERTISSEMENT", color=6)
     haut_mm = planche.hauteur_pt * PT_VERS_MM
     entite = document.modelspace().add_text(
-        "SANS ÉCHELLE : dessin à l'échelle du papier (1:1, mm). "
-        "Mesurer une cote connue et mettre à l'échelle dans la CAO avant tout usage.",
+        texte_sans_echelle(langue),
         height=4.0,
         dxfattribs={"layer": "AVERTISSEMENT"},
     )

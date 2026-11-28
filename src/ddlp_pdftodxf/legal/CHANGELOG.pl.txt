@@ -1,0 +1,25 @@
+PDF 2 DXF Toolkit - Historia wersji
+
+Wydanie: wewnętrzne narzędzie DDLP, licencja GNU AGPL-3.0 (zobacz LICENSE.txt).
+
+0.4.0 - przygotowanie lokalne, niedystrybuowane
+- Interfejs po francusku (domyślnie), angielsku, niemiecku i polsku, z wyborem języka; zdania
+  silnika są przetłumaczone, nieznane zdanie zostaje po francusku.
+- Ostrzeżenie o użytkowaniu i historia wersji w czterech językach; tekst ostrzeżenia w DXF
+  bez skali jest w wybranym języku.
+- Etykieta okna « Zapisz jako » w języku interfejsu.
+- Aplikacja Windows: « Sprawdź aktualizacje » w stopce (automatyczna kontrola najwyżej raz na
+  24 godziny, odnośnik do strony DDLP Lab, bez automatycznego pobierania).
+
+0.3.0 - przygotowanie lokalne, niedystrybuowane
+- Silnik ogólny: tabliczka rozpoznawana po etykietach, skala czytana ściśle (tylko skale
+  budowlane, odmowa przy niejednoznaczności), jednostka wymiarów wyprowadzona, a nie założona.
+- Werdykt skali na arkusz: sprawdzona, częściowo sprawdzona, podejrzana albo niesprawdzona.
+- Nazwane warstwy PDF przeniesione bez zmian; kolory, grubości i linie przerywane zachowane.
+- Eksport bez skali na wyraźne żądanie (skala papieru 1:1, w milimetrach).
+- Przyciski « Zobacz » i « Otwórz w moim czytniku PDF », aby obejrzeć arkusz przed decyzją.
+- Aplikacja Windows: okno WebView2, zapis archiwum DXF i raportu CSV
+  przez okno « Zapisz jako ».
+
+0.2.0 - przygotowanie lokalne, niedystrybuowane
+- Pierwszy pakiet konwersji arkuszy PDF do DXF i narzędzie próbne w wierszu poleceń.

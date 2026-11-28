@@ -11,29 +11,250 @@ const confirmTitle = document.querySelector("#confirm-title");
 const confirmWarning = document.querySelector("#confirm-warning");
 const confirmSansEchelle = document.querySelector("#confirm-sans-echelle");
 const exportStatus = document.querySelector("#export-status");
+const selectLangue = document.querySelector("#langue");
+const bandeau = document.querySelector("#bandeau-langue");
+// Application Windows : le serveur pose data-updates quand la recherche de mise à jour est active.
+const majActive = document.documentElement.hasAttribute("data-updates");
+const majBloc = document.querySelector("#maj");
+const majBouton = document.querySelector("#maj-bouton");
+const majStatut = document.querySelector("#maj-statut");
+const majLien = document.querySelector("#maj-lien");
+const LIEN_MAJ = /^https:\/\/ddlp\.ovh\//;
 // Application Windows : le serveur ouvre « Enregistrer sous » (attribut posé par web.py) au lieu d'un téléchargement.
 const natif = document.documentElement.hasAttribute("data-native-export");
+const LOCALES = { fr: "fr-FR", en: "en-GB", de: "de-DE", pl: "pl-PL" };
+const LIMITES = {
+  "deux vues sur la meme planche, exportees ensemble": "Deux vues sur la même planche, exportées ensemble.",
+  "plusieurs facades sur la meme planche, exportees ensemble": "Plusieurs façades sur la même planche, exportées ensemble.",
+};
+
+let langueUi = langueMemorisee();
+let catalogue = null;
+let compiles = new Map();
+let dossier = null;
+let occupation = false;
+let lecture = 0;
+let ligneStatut = { cle: "statut.initial" };
+let ligneExport = { cle: natif ? "export.statut.natif" : "export.statut" };
+let etatMaj = { etat: "" };
+
 if (natif) {
   exportStatus.textContent = "L’enregistrement ouvre la boîte « Enregistrer sous » : une archive contient un DXF par planche, nommé d’après la planche. Le PDF source reste intact.";
   document.querySelector("#confirm-hint").textContent = "Une archive de ces fichiers sera enregistrée à l’endroit que vous choisirez. Le PDF source n’est pas modifié.";
 }
 
-const textes = {
-  "deux vues sur la meme planche, exportees ensemble": "Deux vues sur la même planche, exportées ensemble.",
-  "plusieurs facades sur la meme planche, exportees ensemble": "Plusieurs façades sur la même planche, exportées ensemble.",
-};
-
-const nombre = new Intl.NumberFormat("fr-FR");
-const mesure = new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-let dossier = null;
-let occupation = false;
-let lecture = 0;
-
 const echapper = valeur => String(valeur ?? "").replace(/[&<>"']/g, caractere => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
 }[caractere]));
 
-const phrase = cle => textes[cle] || (cle ? `${cle.charAt(0).toUpperCase()}${cle.slice(1)}.` : "");
+function langueMemorisee() {
+  try {
+    const code = localStorage.getItem("pdftodxf-langue");
+    return ["fr", "en", "de", "pl"].includes(code) ? code : "fr";
+  } catch {
+    return "fr";
+  }
+}
+
+function formaterNombre(n) {
+  return new Intl.NumberFormat(LOCALES[langueUi] || "fr-FR").format(n);
+}
+
+function formaterMesure(n) {
+  return new Intl.NumberFormat(LOCALES[langueUi] || "fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(n);
+}
+
+function variante(n) {
+  const absolu = Math.abs(Number(n));
+  if (langueUi === "pl") {
+    if (absolu % 10 === 1 && absolu % 100 !== 11) return "one";
+    const reste = absolu % 10;
+    if (reste >= 2 && reste <= 4 && (absolu % 100 < 12 || absolu % 100 > 14)) return "few";
+    return "many";
+  }
+  return absolu === 1 ? "one" : "other";
+}
+
+function t(cle, vars = {}) {
+  const paquet = (catalogue && catalogue.interface && catalogue.interface[cle]) || {};
+  let texte = paquet[langueUi] || paquet.fr || "";
+  if (!texte) return cle;
+  for (const [nom, valeur] of Object.entries(vars)) texte = texte.replaceAll(`{${nom}}`, String(valeur));
+  return texte;
+}
+
+function tN(base, n, vars = {}) {
+  const forme = variante(n);
+  const candidat = `${base}.${forme}`;
+  const paquet = catalogue && catalogue.interface && catalogue.interface[candidat];
+  const cle = paquet && paquet[langueUi] ? candidat : `${base}.${forme === "one" ? "one" : "other"}`;
+  return t(cle, { ...vars, n: formaterNombre(n) });
+}
+
+function preparerGroupes(groupes) {
+  const copie = { ...groupes };
+  const cartes = (catalogue && catalogue.cartes) || {};
+  if (copie.origine && cartes.origine && cartes.origine[copie.origine]) {
+    copie.origine = cartes.origine[copie.origine][langueUi] || copie.origine;
+  }
+  if (copie.ou && cartes.endroit && cartes.endroit[copie.ou]) {
+    copie.ou = cartes.endroit[copie.ou][langueUi] || copie.ou;
+  }
+  if (copie.fmt && copie.fmt.startsWith("non standard ") && cartes.nonStandard) {
+    copie.fmt = (cartes.nonStandard[langueUi] || "non standard ") + copie.fmt.slice("non standard ".length);
+  }
+  return copie;
+}
+
+function rendreModele(modele, groupes) {
+  let texte = modele;
+  if (modele && typeof modele === "object") {
+    const n = Number(groupes[modele.nombre || "n"] || 0);
+    const forme = variante(n);
+    texte = modele[forme] || modele.other || modele.one || "";
+  }
+  return String(texte).replace(/\{(\w+)\}/g, (_, nom) => groupes[nom] ?? "");
+}
+
+function traduireMoteur(texte) {
+  if (!texte || langueUi === "fr" || !catalogue) return texte;
+  const exact = catalogue.exact && catalogue.exact[texte];
+  if (exact && exact[langueUi]) return exact[langueUi];
+  for (const motif of catalogue.motifs || []) {
+    let reg = compiles.get(motif.source);
+    if (!reg) {
+      reg = new RegExp(motif.source);
+      compiles.set(motif.source, reg);
+    }
+    const trouve = reg.exec(texte);
+    if (!trouve || trouve[0] !== texte) continue;
+    const groupes = {};
+    for (const [cle, valeur] of Object.entries(trouve.groups || {})) {
+      if (valeur != null) groupes[cle] = valeur;
+    }
+    return rendreModele(motif[langueUi], preparerGroupes(groupes));
+  }
+  return texte;
+}
+
+function phrase(cle) {
+  if (!cle) return "";
+  if (langueUi === "fr") return LIMITES[cle] || `${cle.charAt(0).toUpperCase()}${cle.slice(1)}.`;
+  const traduit = traduireMoteur(cle);
+  return traduit === cle ? `${cle.charAt(0).toUpperCase()}${cle.slice(1)}.` : traduit;
+}
+
+function versionAffichee() {
+  return (document.querySelector(".version").textContent || "").replace(/^v/, "");
+}
+
+function peindre(element, ligne) {
+  const message = ligne.moteur ? traduireMoteur(ligne.moteur) : t(ligne.cle, ligne.vars || {});
+  element.textContent = message;
+  element.classList.toggle("error", Boolean(ligne.erreur));
+}
+
+function dire(element, ligne, erreur) {
+  const contenu = { ...ligne, erreur };
+  if (element === status) ligneStatut = contenu;
+  else ligneExport = contenu;
+  peindre(element, contenu);
+}
+
+function appliquer() {
+  document.documentElement.lang = langueUi;
+  selectLangue.value = langueUi;
+  for (const element of document.querySelectorAll("[data-i18n]")) {
+    const cle = element.getAttribute("data-i18n");
+    element.textContent = cle === "lien.source" ? t(cle, { version: versionAffichee() }) : t(cle);
+  }
+  for (const element of document.querySelectorAll("[data-i18n-aria]")) {
+    element.setAttribute("aria-label", t(element.getAttribute("data-i18n-aria")));
+  }
+  for (const lien of document.querySelectorAll("[data-lien-legal]")) {
+    const base = lien.getAttribute("data-lien-legal");
+    lien.href = langueUi === "fr" ? base : `${base}?lang=${langueUi}`;
+  }
+  bandeau.hidden = langueUi === "fr";
+  bandeau.textContent = langueUi === "fr" ? "" : t("bandeau");
+  document.querySelector("#confirm-hint").textContent = t(natif ? "confirm.hint.natif" : "confirm.hint");
+  peindre(status, ligneStatut);
+  peindreMaj();
+  if (!dossier) {
+    ligneExport = { cle: natif ? "export.statut.natif" : "export.statut" };
+    peindre(exportStatus, ligneExport);
+  } else {
+    dessiner();
+    if (ligneExport.cle || ligneExport.moteur) peindre(exportStatus, ligneExport);
+  }
+}
+
+function entetes(extra) {
+  return { ...extra, "X-Langue": langueUi };
+}
+
+function peindreMaj() {
+  if (!majActive) return;
+  majBloc.hidden = false;
+  const disponible = etatMaj.etat === "disponible";
+  majLien.hidden = !disponible;
+  if (disponible) {
+    majLien.href = etatMaj.url;
+    majLien.textContent = t("maj.disponible", { version: etatMaj.version });
+  }
+  const cles = { cours: "maj.cours", a_jour: "maj.a_jour", indisponible: "maj.indisponible" };
+  majStatut.textContent = cles[etatMaj.etat] ? t(cles[etatMaj.etat]) : "";
+  majBouton.disabled = etatMaj.etat === "cours";
+}
+
+// Le contrôle automatique est discret : un échec ou « à jour » n'affiche rien. Le bouton affiche toujours le résultat.
+async function verifierMiseAJour(automatique) {
+  if (!majActive || etatMaj.etat === "cours") return;
+  if (!automatique) {
+    etatMaj = { etat: "cours" };
+    peindreMaj();
+  }
+  try {
+    const reponse = await fetch(automatique ? "/mise-a-jour?auto=1" : "/mise-a-jour", {
+      method: "POST",
+      headers: entetes({}),
+    });
+    const data = await reponse.json();
+    if (!reponse.ok) throw new Error();
+    if (data.version) {
+      if (!LIEN_MAJ.test(data.url || "")) throw new Error();
+      etatMaj = { etat: "disponible", version: String(data.version), url: data.url };
+    } else {
+      etatMaj = { etat: automatique ? "" : "a_jour" };
+    }
+  } catch {
+    etatMaj = { etat: automatique ? "" : "indisponible" };
+  }
+  peindreMaj();
+}
+
+if (majActive) majBouton.addEventListener("click", () => verifierMiseAJour(false));
+
+selectLangue.addEventListener("change", () => {
+  langueUi = ["fr", "en", "de", "pl"].includes(selectLangue.value) ? selectLangue.value : "fr";
+  try {
+    localStorage.setItem("pdftodxf-langue", langueUi);
+  } catch {
+    // La langue reste celle de la session si le navigateur refuse le stockage.
+  }
+  if (catalogue) appliquer();
+});
+
+const textesPrets = fetch("/textes.json")
+  .then(reponse => reponse.json())
+  .then(data => {
+    catalogue = data;
+    appliquer();
+    verifierMiseAJour(true);
+  })
+  .catch(() => {
+    catalogue = null;
+  });
 
 input.addEventListener("change", () => {
   const fichier = input.files && input.files[0];
@@ -56,7 +277,7 @@ for (const evenement of ["dragleave", "drop"]) {
 drop.addEventListener("drop", evenementNavigateur => {
   const fichiers = evenementNavigateur.dataTransfer.files;
   if (fichiers.length !== 1) {
-    dire(status, "Déposez un seul PDF à la fois.", true);
+    dire(status, { cle: "un.pdf" }, true);
     return;
   }
   auditer(fichiers[0]);
@@ -84,14 +305,14 @@ rapport.addEventListener("click", async () => {
   try {
     const reponse = await fetch(`/rapport?name=${encodeURIComponent(nom)}`, {
       method: "POST",
-      headers: { "Content-Type": "text/csv; charset=utf-8" },
+      headers: entetes({ "Content-Type": "text/csv; charset=utf-8" }),
       body: contenu,
     });
     const data = await reponse.json().catch(() => ({}));
-    if (!reponse.ok) throw new Error(data.error || "L’enregistrement du rapport a échoué.");
-    dire(exportStatus, data.annule ? "Enregistrement du rapport annulé." : `Rapport enregistré : ${data.fichier}.`, false);
+    if (!reponse.ok) throw new Error(data.error || "");
+    dire(exportStatus, data.annule ? { cle: "rapport.annule" } : { cle: "rapport.ok", vars: { fichier: data.fichier } }, false);
   } catch (error) {
-    dire(exportStatus, error.message || "L’enregistrement du rapport a échoué.", true);
+    dire(exportStatus, error.message ? { moteur: error.message } : { cle: "rapport.echec" }, true);
   } finally {
     occupation = false;
     dessiner();
@@ -100,46 +321,42 @@ rapport.addEventListener("click", async () => {
 
 download.addEventListener("click", enregistrer);
 
-function dire(element, message, erreur) {
-  element.textContent = message;
-  element.classList.toggle("error", Boolean(erreur));
-}
-
 async function auditer(fichier) {
   if (occupation) return;
+  await textesPrets;
   const jeton = ++lecture;
   travail.hidden = true;
   dossier = null;
-  dire(status, "Lecture des planches… un PDF très détaillé peut demander plusieurs dizaines de secondes.", false);
+  dire(status, { cle: "lecture" }, false);
   if (!fichier.name.toLowerCase().endsWith(".pdf") || !fichier.size) {
-    dire(status, "Choisissez un fichier PDF non vide.", true);
+    dire(status, { cle: "pdf.vide" }, true);
     return;
   }
   try {
     const reponse = await fetch(`/audit?name=${encodeURIComponent(fichier.name)}`, {
       method: "POST",
-      headers: { "Content-Type": "application/octet-stream" },
+      headers: entetes({ "Content-Type": "application/octet-stream" }),
       body: fichier,
     });
     const data = await reponse.json();
     if (jeton !== lecture) return;
-    if (!reponse.ok) throw new Error(data.error || "Impossible de lire ce PDF.");
+    if (!reponse.ok) throw new Error(data.error || "");
     dossier = {
       session: data.session,
       fichier: data.fichier,
       pages: data.pages.map(page => ({ ...page, proposition: page.decision, erreur: "", sansEchelle: false })),
     };
     if (!dossier.pages.length) {
-      dire(status, "Ce PDF ne contient aucune page.", true);
+      dire(status, { cle: "aucune.page" }, true);
       return;
     }
     document.querySelector("#filename").textContent = dossier.fichier;
     dessiner();
     travail.hidden = false;
-    dire(status, "Lecture terminée. Le PDF source n’a pas été modifié.", false);
+    dire(status, { cle: "lecture.finie" }, false);
   } catch (error) {
     if (jeton !== lecture) return;
-    dire(status, error.message || "Impossible de lire ce PDF.", true);
+    dire(status, error.message ? { moteur: error.message } : { cle: "lecture.impossible" }, true);
   }
 }
 
@@ -150,9 +367,9 @@ function dessiner() {
   const bloquees = pages.filter(page => page.decision === "garder" && !exportable(page));
   const ecartees = pages.filter(page => page.decision === "ecarter");
   document.querySelector("#metrics").innerHTML = `
-    <div class="metric"><small>Pages</small><strong>${nombre.format(pages.length)}</strong></div>
-    <div class="metric"><small>DXF à enregistrer</small><strong>${nombre.format(exportables.length)}</strong></div>
-    <div class="metric"><small>Pages écartées</small><strong>${nombre.format(ecartees.length)}</strong></div>`;
+    <div class="metric"><small>${echapper(t("metric.pages"))}</small><strong>${formaterNombre(pages.length)}</strong></div>
+    <div class="metric"><small>${echapper(t("metric.dxf"))}</small><strong>${formaterNombre(exportables.length)}</strong></div>
+    <div class="metric"><small>${echapper(t("metric.ecartees"))}</small><strong>${formaterNombre(ecartees.length)}</strong></div>`;
   planches.innerHTML = pages.map(carte).join("");
   for (const bouton of planches.querySelectorAll("[data-page]")) {
     bouton.addEventListener("click", () => choisir(Number(bouton.dataset.page), bouton.dataset.decision));
@@ -168,18 +385,12 @@ function dessiner() {
   rapport.disabled = occupation;
   document.querySelector("#retablir").disabled = occupation;
   input.disabled = occupation;
-  download.querySelector("span").textContent = compte ? `Enregistrer ${nombre.format(compte)} DXF` : "Enregistrer les DXF";
-  let synthese = compte
-    ? `${nombre.format(compte)} DXF ${compte > 1 ? "seront enregistrés" : "sera enregistré"}.`
-    : "Aucun DXF à enregistrer.";
+  download.querySelector("span").textContent = compte ? t("download.n", { n: formaterNombre(compte) }) : t("download");
+  let synthese = compte ? tN("synthese.dxf", compte) : t("synthese.aucun");
   const sansEchelle = exportables.filter(page => page.sansEchelle).length;
-  if (sansEchelle) {
-    synthese += ` Dont ${nombre.format(sansEchelle)} sans échelle (échelle papier 1:1, à régler dans la CAO).`;
-  }
-  synthese += ` ${nombre.format(ecartees.length)} ${ecartees.length === 1 ? "page écartée" : "pages écartées"}.`;
-  if (bloquees.length) {
-    synthese += ` ${nombre.format(bloquees.length)} ${bloquees.length === 1 ? "page gardée mais non exportable (échelle absente), exclue" : "pages gardées mais non exportables (échelle absente), exclues"} de l’export.`;
-  }
+  if (sansEchelle) synthese += ` ${t("synthese.sans", { n: formaterNombre(sansEchelle) })}`;
+  synthese += ` ${tN("synthese.ecartees", ecartees.length)}`;
+  if (bloquees.length) synthese += ` ${tN("synthese.bloquees", bloquees.length)}`;
   document.querySelector("#selection-summary").textContent = synthese;
   for (const page of pages) {
     if (page.decision === "garder" && page.echelle && page.cotes_lues === null && !page._attente && !page.erreur) {
@@ -189,28 +400,29 @@ function dessiner() {
 }
 
 function carte(page) {
-  const identifiant = page.identifiant || `Page ${page.page}`;
-  const titre = page.titre || "Sans titre de cartouche";
+  const identifiant = page.identifiant || t("page.n", { n: formaterNombre(page.page) });
+  const titre = page.titre || t("sans.titre");
   const modifie = page.decision !== page.proposition;
   const vignette = `/vignette/${dossier.session}/${page.page}.png`;
+  const raison = page.sansEchelle ? t("raison.sans") : phrase(page.raison);
   return `<article class="planche ${page.decision === "ecarter" ? "ecarter" : ""}">
     <div class="vignette-cadre">
-      <img class="vignette" alt="Vignette de la page ${page.page}" src="${vignette}" width="132">
+      <img class="vignette" alt="${echapper(t("vignette.alt", { n: formaterNombre(page.page) }))}" src="${vignette}" width="132">
       ${zoneCartouche(page)}
     </div>
     <div>
-      <p class="planche-id">${echapper(page.identifiant ? `${page.identifiant} · page ${nombre.format(page.page)}` : identifiant)}</p>
+      <p class="planche-id">${echapper(page.identifiant ? t("id.page", { id: page.identifiant, n: formaterNombre(page.page) }) : identifiant)}</p>
       <h3>${echapper(titre)}</h3>
-      <p class="meta">${echapper(libelleEchelle(page))} · images ${echapper(pourcentage(page.couverture_image))}</p>
+      <p class="meta">${echapper(t("meta.images", { echelle: libelleEchelle(page), pct: pourcentage(page.couverture_image) }))}</p>
       ${detailsLecture(page)}
-      <p class="raison">${modifie ? '<span class="modifie">Tri modifié. </span>' : ""}${echapper(page.sansEchelle ? "Export sans échelle demandé pour cette page." : phrase(page.raison))}</p>
-      <div class="choix" role="group" aria-label="Décision pour ${echapper(identifiant)}">
-        <button type="button" data-page="${page.page}" data-decision="garder" aria-pressed="${page.decision === "garder"}">Garder</button>
-        <button type="button" data-page="${page.page}" data-decision="ecarter" aria-pressed="${page.decision === "ecarter"}">Écarter</button>
+      <p class="raison">${modifie ? `<span class="modifie">${echapper(t("tri.modifie"))}</span>` : ""}${echapper(raison)}</p>
+      <div class="choix" role="group" aria-label="${echapper(t("decision.aria", { id: identifiant }))}">
+        <button type="button" data-page="${page.page}" data-decision="garder" aria-pressed="${page.decision === "garder"}">${echapper(t("garder"))}</button>
+        <button type="button" data-page="${page.page}" data-decision="ecarter" aria-pressed="${page.decision === "ecarter"}">${echapper(t("ecarter"))}</button>
       </div>
-      <div class="choix voir" role="group" aria-label="Voir la page ${page.page}">
-        <a class="lien-bouton" href="/pdf/${dossier.session}.pdf#page=${page.page}" target="_blank" rel="noopener noreferrer">Voir</a>
-        <button type="button" data-ouvrir="${page.page}">Ouvrir dans mon lecteur PDF</button>
+      <div class="choix voir" role="group" aria-label="${echapper(t("voir.aria", { n: formaterNombre(page.page) }))}">
+        <a class="lien-bouton" href="/pdf/${dossier.session}.pdf#page=${page.page}" target="_blank" rel="noopener noreferrer">${echapper(t("voir"))}</a>
+        <button type="button" data-ouvrir="${page.page}">${echapper(t("ouvrir"))}</button>
         <span class="meta lecteur-msg" role="status" aria-live="polite"></span>
       </div>
       ${blocSansEchelle(page)}
@@ -222,11 +434,9 @@ function carte(page) {
 function blocSansEchelle(page) {
   if (!page.sans_echelle_possible || page.echelle) return "";
   const active = Boolean(page.sansEchelle);
-  const bouton = `<div class="choix"><button type="button" data-sans-echelle="${page.page}" aria-pressed="${active}">Convertir sans échelle (à régler dans la CAO)</button></div>`;
-  if (!active) {
-    return `<div class="avertissements"><p class="meta">Page vectorielle dont l’échelle n’a pas pu être lue (texte vectorisé, échelle absente ou ambiguë). Vous pouvez la convertir à l’échelle du papier et régler le facteur dans votre CAO.</p>${bouton}</div>`;
-  }
-  return `<div class="avertissements"><p class="alerte">Sans échelle. Le DXF sera à l’échelle du papier (1:1, en mm) : mesurez une cote connue dans votre CAO et mettez le dessin à l’échelle avant tout usage. Aucun contrôle des cotes n’est possible. Fichier : ${echapper(page.fichier_dxf_sans_echelle)}.</p>${bouton}</div>`;
+  const bouton = `<div class="choix"><button type="button" data-sans-echelle="${page.page}" aria-pressed="${active}">${echapper(t("sans.bouton"))}</button></div>`;
+  if (!active) return `<div class="avertissements"><p class="meta">${echapper(t("sans.possible"))}</p>${bouton}</div>`;
+  return `<div class="avertissements"><p class="alerte">${echapper(t("sans.actif", { fichier: page.fichier_dxf_sans_echelle }))}</p>${bouton}</div>`;
 }
 
 function exportable(page) {
@@ -249,32 +459,33 @@ function avertissements(page) {
   if (page.sansEchelle) return "";
   const lignes = [];
   if (!page.echelle) {
-    const suite = page.sans_echelle_possible
-      ? "Pour l’exporter malgré tout, cliquez sur « Convertir sans échelle » ci-dessus ; sinon elle sera ignorée."
-      : "Aucune échelle n’est inventée.";
-    lignes.push(`<p class="alerte">Échelle absente du cartouche. Cette page n’est pas exportée pour l’instant. ${suite}</p>`);
+    const suite = page.sans_echelle_possible ? t("echelle.suite") : t("echelle.inventee");
+    lignes.push(`<p class="alerte">${echapper(t("echelle.absente.long", { suite }))}</p>`);
   } else if (page.cotes_lues === null) {
-    lignes.push(`<p class="meta">${page.erreur ? echapper(page.erreur) : "Contrôle des cotes en cours…"}</p>`);
+    const message = page.erreur ? traduireMoteur(page.erreur) : t("controle.cours");
+    lignes.push(`<p class="meta">${echapper(message)}</p>`);
   } else {
     if (page.limite) lignes.push(`<p class="avertissement">${echapper(phrase(page.limite))}</p>`);
     if (page.emprise_m) {
-      lignes.push(`<p class="meta">Emprise exportée : ${mesure.format(page.emprise_m[0])} m × ${mesure.format(page.emprise_m[1])} m, fenêtre de dessin de la page.</p>`);
+      lignes.push(`<p class="meta">${echapper(t("emprise", { l: formaterMesure(page.emprise_m[0]), h: formaterMesure(page.emprise_m[1]) }))}</p>`);
     }
     // Le verdict d'échelle est toujours affiché : une planche sans cote lue n'est pas « bonne », elle est non vérifiée.
     const etat = page.verification_etat;
+    const message = traduireMoteur(page.verification_message || "");
     if (etat === "verifiee") {
-      lignes.push(`<p class="meta">Échelle vérifiée : ${echapper(page.verification_message)}</p>`);
+      lignes.push(`<p class="meta">${echapper(t("verdict.verifiee", { message }))}</p>`);
     } else if (etat) {
       const classe = etat === "partielle" ? "avertissement" : "alerte";
-      const titre = etat === "non_verifiee" ? "Échelle non vérifiée. " : etat === "suspecte" ? "Échelle suspecte. " : "Échelle partiellement vérifiée. ";
-      lignes.push(`<p class="${classe}">${titre}${echapper(page.verification_message)}</p>`);
+      const titre = etat === "non_verifiee" ? t("verdict.non") : etat === "suspecte" ? t("verdict.suspecte") : t("verdict.partielle");
+      lignes.push(`<p class="${classe}">${echapper(titre + message)}</p>`);
     }
     const sansTrait = page.cotes_sans_trait || [];
     if (sansTrait.length) {
-      lignes.push(`<p class="avertissement">${sansTrait.length > 1 ? "Cotes sans trait unique" : "Cote sans trait unique"} : ${sansTrait.map(valeur => nombre.format(valeur)).join(", ")}.</p>`);
+      const liste = sansTrait.map(valeur => formaterNombre(valeur)).join(", ");
+      lignes.push(`<p class="avertissement">${echapper(tN("cotes.sans", sansTrait.length, { liste }))}</p>`);
     }
-    for (const alerte of page.alertes || []) lignes.push(`<p class="avertissement">${echapper(alerte)}</p>`);
-    for (const info of page.informations || []) lignes.push(`<p class="meta">${echapper(info)}</p>`);
+    for (const alerte of page.alertes || []) lignes.push(`<p class="avertissement">${echapper(traduireMoteur(alerte))}</p>`);
+    for (const info of page.informations || []) lignes.push(`<p class="meta">${echapper(traduireMoteur(info))}</p>`);
   }
   return lignes.length ? `<div class="avertissements">${lignes.join("")}</div>` : "";
 }
@@ -284,18 +495,14 @@ function zoneCartouche(page) {
   if (!cartouche || !cartouche.zone) return "";
   const [x0, y0, x1, y1] = cartouche.zone.map(valeur => Math.min(1, Math.max(0, valeur)) * 100);
   const classe = cartouche.delimite ? "" : " libre";
-  return `<span class="cartouche-zone${classe}" title="Cartouche repéré" style="left:${x0}%;top:${y0}%;width:${x1 - x0}%;height:${y1 - y0}%"></span>`;
+  return `<span class="cartouche-zone${classe}" title="${echapper(t("cartouche.title"))}" style="left:${x0}%;top:${y0}%;width:${x1 - x0}%;height:${y1 - y0}%"></span>`;
 }
 
 function detailsLecture(page) {
   if (page.decision !== "garder" || !page.echelle) return "";
-  let etat = "Cartouche non repéré.";
-  if (page.cartouche) {
-    etat = page.cartouche.delimite
-      ? "Cartouche repéré (cadre orange sur la vignette)."
-      : "Cartouche repéré, bordure non trouvée (cadre orange en pointillés).";
-  }
-  return `<p class="meta">${etat}</p>`;
+  let etat = t("cartouche.non");
+  if (page.cartouche) etat = page.cartouche.delimite ? t("cartouche.oui") : t("cartouche.libre");
+  return `<p class="meta">${echapper(etat)}</p>`;
 }
 
 function pageNonVerifiee(page) {
@@ -304,12 +511,12 @@ function pageNonVerifiee(page) {
 
 function libelleEchelle(page) {
   if (page.echelle) return `1:${page.echelle}`;
-  if (page.echelles_lues && page.echelles_lues.length) return `${page.echelles_lues.join(", ")} · non retenue`;
-  return "échelle absente";
+  if (page.echelles_lues && page.echelles_lues.length) return t("echelle.non.retenue", { lues: page.echelles_lues.join(", ") });
+  return t("echelle.absente.courte");
 }
 
 function pourcentage(couverture) {
-  return `${nombre.format(Math.round((couverture || 0) * 100))} %`;
+  return `${formaterNombre(Math.round((couverture || 0) * 100))} %`;
 }
 
 function choisir(pageNumero, decision) {
@@ -327,19 +534,19 @@ async function ouvrirDansLecteur(pageNumero, bouton) {
   const message = bouton.parentElement.querySelector(".lecteur-msg");
   bouton.disabled = true;
   message.classList.remove("erreur");
-  message.textContent = "Ouverture…";
+  message.textContent = t("ouverture");
   try {
     const reponse = await fetch("/ouvrir", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: entetes({ "Content-Type": "application/json" }),
       body: JSON.stringify({ session: dossier.session, page: pageNumero }),
     });
     const data = await reponse.json().catch(() => ({}));
-    if (!reponse.ok) throw new Error(data.error || "Ouverture impossible.");
-    message.textContent = "Page ouverte dans votre lecteur PDF.";
+    if (!reponse.ok) throw new Error(data.error || "");
+    message.textContent = t("ouverture.ok");
   } catch (error) {
     message.classList.add("erreur");
-    message.textContent = error.message || "Ouverture impossible.";
+    message.textContent = error.message ? traduireMoteur(error.message) : t("ouverture.impossible");
   } finally {
     bouton.disabled = false;
   }
@@ -349,14 +556,14 @@ async function assurerControle(page) {
   try {
     const reponse = await fetch("/controle", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: entetes({ "Content-Type": "application/json" }),
       body: JSON.stringify({ session: dossier.session, page: page.page }),
     });
     const data = await reponse.json();
-    if (!reponse.ok) throw new Error(data.error || "Contrôle impossible.");
+    if (!reponse.ok) throw new Error(data.error || "");
     if (data.page === page.page) Object.assign(page, data);
   } catch (error) {
-    page.erreur = error.message || "Contrôle impossible.";
+    page.erreur = error.message || t("controle.impossible");
   } finally {
     page._attente = null;
   }
@@ -367,20 +574,16 @@ async function enregistrer() {
   if (!dossier || occupation) return;
   const exportables = dossier.pages.filter(exportable);
   if (!exportables.length) return;
-  confirmTitle.textContent = exportables.length > 1 ? `Enregistrer ${nombre.format(exportables.length)} DXF` : "Enregistrer 1 DXF";
+  confirmTitle.textContent = t("confirm.titre.n", { n: formaterNombre(exportables.length) });
   confirmList.innerHTML = exportables.map(page => page.sansEchelle
-    ? `<li>${echapper(page.fichier_dxf_sans_echelle)} — SANS ÉCHELLE (papier 1:1)</li>`
-    : `<li>${echapper(page.fichier_dxf)}${pageNonVerifiee(page) ? " — échelle non vérifiée" : ""}</li>`).join("");
+    ? `<li>${echapper(page.fichier_dxf_sans_echelle)} — ${echapper(t("confirm.marque"))}</li>`
+    : `<li>${echapper(page.fichier_dxf)}${pageNonVerifiee(page) ? ` — ${echapper(t("confirm.non.verifiee"))}` : ""}</li>`).join("");
   const sansEchelle = exportables.filter(page => page.sansEchelle).length;
   confirmSansEchelle.hidden = sansEchelle === 0;
-  confirmSansEchelle.textContent = sansEchelle
-    ? `${nombre.format(sansEchelle)} ${sansEchelle > 1 ? "planches sont exportées" : "planche est exportée"} sans échelle, à l’échelle du papier (1:1, en mm). Mesurez une cote connue dans votre CAO et mettez ${sansEchelle > 1 ? "ces dessins" : "ce dessin"} à l’échelle avant tout usage.`
-    : "";
+  confirmSansEchelle.textContent = sansEchelle ? tN("confirm.sans", sansEchelle) : "";
   const aControler = exportables.filter(page => !page.sansEchelle && pageNonVerifiee(page)).length;
   confirmWarning.hidden = aControler === 0;
-  confirmWarning.textContent = aControler
-    ? `${nombre.format(aControler)} ${aControler > 1 ? "planches n’ont" : "planche n’a"} aucune cote contrôlée sur un trait. Mesurez une dimension connue dans la CAO avant d’utiliser ${aControler > 1 ? "ces DXF" : "ce DXF"}.`
-    : "";
+  confirmWarning.textContent = aControler ? tN("confirm.controle", aControler) : "";
   if (confirmDialog.returnValue) confirmDialog.returnValue = "";
   const confirme = await new Promise(resolve => {
     confirmDialog.addEventListener("close", () => resolve(confirmDialog.returnValue === "ok"), { once: true });
@@ -389,38 +592,39 @@ async function enregistrer() {
   if (!confirme) return;
   occupation = true;
   dessiner();
-  dire(exportStatus, "Conversion en cours… une planche très détaillée peut demander jusqu’à une minute, ne fermez pas la page.", false);
+  dire(exportStatus, { cle: "conversion" }, false);
   try {
     const reponse = await fetch("/exporter", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: entetes({ "Content-Type": "application/json" }),
       body: JSON.stringify({
         session: dossier.session,
         pages: exportables.map(page => page.page),
         sans_echelle: exportables.filter(page => page.sansEchelle).map(page => page.page),
+        langue: langueUi,
       }),
     });
     if (!reponse.ok) {
       const data = await reponse.json().catch(() => ({}));
-      throw new Error(data.error || "L’enregistrement a échoué.");
+      throw new Error(data.error || "");
     }
     if (natif) {
       const data = await reponse.json();
       dire(
         exportStatus,
         data.annule
-          ? "Enregistrement annulé. Aucun fichier n’a été écrit."
-          : `Archive enregistrée : ${data.fichier} (${nombre.format(exportables.length)} DXF). Le PDF source est intact.`,
+          ? { cle: "enregistrement.annule" }
+          : { cle: "archive.ok", vars: { fichier: data.fichier, n: formaterNombre(exportables.length) } },
         false,
       );
     } else {
       const archive = await reponse.blob();
       const nom = nomFichier(reponse.headers.get("Content-Disposition"), `${radical(dossier.fichier)}-dxf.zip`);
       telecharger(archive, nom);
-      dire(exportStatus, `Archive téléchargée : ${nombre.format(exportables.length)} DXF. Le PDF source est intact.`, false);
+      dire(exportStatus, { cle: "archive.telechargee", vars: { n: formaterNombre(exportables.length) } }, false);
     }
   } catch (error) {
-    dire(exportStatus, error.message || "L’enregistrement a échoué.", true);
+    dire(exportStatus, error.message ? { moteur: error.message } : { cle: "enregistrement.echec" }, true);
   } finally {
     occupation = false;
     dessiner();
@@ -428,28 +632,28 @@ async function enregistrer() {
 }
 
 function csv(source) {
-  const entetes = ["fichier", "page", "planche", "titre", "echelle", "format_papier", "echelle_source", "unite_cotes", "couverture_image", "decision", "raison", "limite", "cotes_ok", "cotes_lues", "verification", "alertes", "emprise", "dxf"];
-  const lignes = [entetes.join(";")];
+  const entetesCsv = ["fichier", "page", "planche", "titre", "echelle", "format_papier", "echelle_source", "unite_cotes", "couverture_image", "decision", "raison", "limite", "cotes_ok", "cotes_lues", "verification", "alertes", "emprise", "dxf"];
+  const lignes = [entetesCsv.join(";")];
   for (const page of source.pages) {
     const exportablePage = exportable(page);
-    const emprise = page.emprise_m ? `${mesure.format(page.emprise_m[0])} m x ${mesure.format(page.emprise_m[1])} m` : "";
+    const emprise = page.emprise_m ? `${formaterMesure(page.emprise_m[0])} m x ${formaterMesure(page.emprise_m[1])} m` : "";
     const valeurs = [
       source.fichier,
       page.page,
       page.identifiant || "",
       page.titre || "",
-      page.sansEchelle ? "sans échelle (papier 1:1)" : (page.echelle ? `1:${page.echelle}` : (page.echelles_lues || []).join(" ")),
+      page.sansEchelle ? t("csv.sans") : (page.echelle ? `1:${page.echelle}` : (page.echelles_lues || []).join(" ")),
       page.format_papier || "",
       page.echelle_source || "",
       page.unite_cotes || "",
       pourcentage(page.couverture_image),
       page.decision,
-      page.raison,
-      page.decision === "garder" ? (page.limite || "") : "",
+      langueUi === "fr" ? page.raison : traduireMoteur(page.raison),
+      page.decision === "garder" ? (langueUi === "fr" ? (page.limite || "") : traduireMoteur(page.limite || "")) : "",
       page.cotes_ok ?? "",
       page.cotes_lues ?? "",
       page.sansEchelle ? "sans_echelle" : (page.decision === "garder" ? (page.verification_etat || "") : ""),
-      page.decision === "garder" ? (page.alertes || []).join(" | ") : "",
+      page.decision === "garder" ? (page.alertes || []).map(alerte => langueUi === "fr" ? alerte : traduireMoteur(alerte)).join(" | ") : "",
       emprise,
       exportablePage ? (page.sansEchelle ? page.fichier_dxf_sans_echelle : page.fichier_dxf) : "",
     ];

@@ -15,8 +15,11 @@ tmp/
 # PDF d'affaires clientes : ne pas publier sans accord du maître d'ouvrage et de l'architecte
 samples/
 
-# Documents internes : hors dépôt public
-docs/
+# Documents de cadrage qui citent des PDF d'affaires : hors dépôt public.
+# Le corpus technique docs/ia/ est public.
+docs/*
+!docs/ia/
+!docs/ia/**
 
 # Recettes sur les PDF clients : hors dépôt public
 tests/test_samples.py

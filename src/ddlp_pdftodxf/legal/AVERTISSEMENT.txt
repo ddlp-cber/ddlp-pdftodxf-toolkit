@@ -17,6 +17,9 @@ licence AGPL-3.0.
   vectoriels dans un DXF en millimètres réels.
 - Il compare les cotes chiffrées de la planche aux longueurs des traits pour dire si l'échelle
   lue est cohérente, et il l'affiche (vérifiée, partielle, suspecte ou non vérifiée).
+- Les libellés de cartouche reconnus sont les libellés français. Une échelle unique écrite
+  1:n (deux-points) est lue même sans ces libellés ; le numéro de plan et le titre ne servent
+  alors pas à nommer le fichier DXF.
 
 3. Ce que l'outil refuse volontairement
 

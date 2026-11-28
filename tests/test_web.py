@@ -2,10 +2,12 @@
 # Fichier : test_web.py
 # Créé le : 2026-11-27
 # Auteur : Cyril Bertez
-# Dernière modif : 2026-11-27
+# Dernière modif : 2026-11-28
 # Modifié par : Cyril Bertez
-# Version : 1.3.0
+# Version : 1.5.0
 # Modifications :
+# - 2026-11-28 : Route /mise-a-jour (application seulement, échec en 503) - CB
+# - 2026-11-28 : Catalogue de langues, avertissement traduit, texte DXF sans échelle - CB
 # - 2026-11-27 : Le pied de page et les notices indiquent l'adresse du code source - CB
 # - 2026-11-27 : Enregistrement natif (callback save_export), route /rapport, route /historique - CB
 # - 2026-11-27 : Export sans échelle sur demande explicite - CB
@@ -34,7 +36,8 @@ import ezdxf
 import pymupdf as fitz
 import pytest
 
-from ddlp_pdftodxf import web
+from ddlp_pdftodxf import updates, web
+from ddlp_pdftodxf.updates import VerificateurMiseAJour
 from pdf_synthetiques import LONGUEUR_FILTRE_MM, ajouter_planche
 
 
@@ -186,15 +189,15 @@ def test_session_inconnue(serveur: ThreadingHTTPServer) -> None:
 def test_licence_et_notices_accessibles(serveur: ThreadingHTTPServer) -> None:
     code, corps = _requete(serveur, "GET", "/")
     assert code == 200
-    assert b"https://github.com/ddlp-cber/ddlp-pdftodxf-toolkit/tree/v0.3.0" in corps
-    assert "Code source (v0.3.0)".encode() in corps
+    assert b"https://github.com/ddlp-cber/ddlp-pdftodxf-toolkit/tree/v0.4.0" in corps
+    assert "Code source (v0.4.0)".encode() in corps
     code, corps = _requete(serveur, "GET", "/licence")
     assert code == 200
     assert b"GNU AFFERO GENERAL PUBLIC LICENSE" in corps
     code, corps = _requete(serveur, "GET", "/notices")
     assert code == 200
     assert b"pymupdf" in corps.lower()
-    assert b"https://github.com/ddlp-cber/ddlp-pdftodxf-toolkit/tree/v0.3.0" in corps
+    assert b"https://github.com/ddlp-cber/ddlp-pdftodxf-toolkit/tree/v0.4.0" in corps
     code, corps = _requete(serveur, "GET", "/avertissement")
     assert code == 200
     assert "fourni sans garantie".encode() in corps
@@ -355,10 +358,49 @@ def test_export_sans_echelle_refuse_pour_une_page_non_eligible(serveur: Threadin
     assert code == 400
 
 
+def test_catalogue_et_avertissement_traduits(serveur: ThreadingHTTPServer) -> None:
+    code, corps = _requete(serveur, "GET", "/textes.json")
+    assert code == 200
+    catalogue = json.loads(corps)
+    assert catalogue["interface"]["garder"]["fr"] == "Garder"
+    assert catalogue["interface"]["garder"]["pl"] == "Zachowaj"
+    code, corps = _requete(serveur, "GET", "/avertissement?lang=en")
+    assert code == 200
+    assert b"without warranty" in corps
+    assert "fourni sans garantie".encode() not in corps
+    code, francais = _requete(serveur, "GET", "/avertissement?lang=zz")
+    assert code == 200
+    assert "fourni sans garantie".encode() in francais
+    code, corps = _requete(serveur, "GET", "/historique?lang=de")
+    assert code == 200
+    assert b"0.4.0" in corps
+    assert "Versionshistorie".encode() in corps
+    code, corps = _requete(serveur, "GET", "/licence?lang=en")
+    assert code == 200
+    assert b"GNU AFFERO GENERAL PUBLIC LICENSE" in corps
+
+
+def test_export_sans_echelle_ecrit_l_avertissement_dans_la_langue(
+    serveur: ThreadingHTTPServer, tmp_path: Path
+) -> None:
+    donnees = _auditer(serveur, _pdf_texte_vectorise(tmp_path / "essai.pdf"))
+    code, corps = _json(
+        serveur, "/exporter", {"session": donnees["session"], "pages": [1], "sans_echelle": [1], "langue": "en"}
+    )
+    assert code == 200, corps
+    with zipfile.ZipFile(io.BytesIO(corps)) as archive:
+        archive.extract("essai_p01_SANS-ECHELLE.dxf", tmp_path)
+    document = ezdxf.readfile(tmp_path / "essai_p01_SANS-ECHELLE.dxf")
+    textes = [texte.dxf.text for texte in document.modelspace().query("TEXT") if texte.dxf.layer == "AVERTISSEMENT"]
+    assert len(textes) == 1
+    assert "NO SCALE" in textes[0]
+    assert "SANS ÉCHELLE" not in textes[0]
+
+
 def test_historique_accessible(serveur: ThreadingHTTPServer) -> None:
     code, corps = _requete(serveur, "GET", "/historique")
     assert code == 200
-    assert "0.3.0".encode() in corps
+    assert "0.4.0".encode() in corps
 
 
 def test_page_d_accueil_signale_l_enregistrement_natif_seulement_dans_l_application(
@@ -441,3 +483,58 @@ def test_rapport_natif(serveur_natif: Callable[[SaveExport], ThreadingHTTPServer
 def test_rapport_absent_du_mode_navigateur(serveur: ThreadingHTTPServer) -> None:
     code, _ = _requete(serveur, "POST", "/rapport?name=essai.csv", b"a;b", type_contenu="text/csv")
     assert code == 404
+
+
+def test_mise_a_jour_seulement_dans_l_application(
+    serveur: ThreadingHTTPServer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    _code, navigateur = _requete(serveur, "GET", "/")
+    assert b"data-updates" not in navigateur
+    code, _ = _requete(serveur, "POST", "/mise-a-jour", b"")
+    assert code == 404
+
+    appels: list[int] = []
+
+    def publie() -> dict[str, str]:
+        appels.append(1)
+        return {"version": "99.0.0", "url": "https://ddlp.ovh/downloads/pdftodxf-toolkit/setup.exe"}
+
+    monkeypatch.setattr(updates, "verifier_version", publie)
+    verificateur = VerificateurMiseAJour(tmp_path / "updates.json")
+    instance = ThreadingHTTPServer(("127.0.0.1", 0), partial(web.Handler, verificateur=verificateur))
+    threading.Thread(target=instance.serve_forever, daemon=True).start()
+    try:
+        _code, application = _requete(instance, "GET", "/")
+        assert b"data-updates" in application
+        assert b'id="maj-bouton"' in application
+        code, corps = _requete(instance, "POST", "/mise-a-jour?auto=1", b"")
+        assert code == 200, corps
+        assert json.loads(corps)["version"] == "99.0.0"
+        code, _ = _requete(instance, "POST", "/mise-a-jour?auto=1", b"")
+        assert code == 200
+        assert len(appels) == 1
+        code, _ = _requete(instance, "POST", "/mise-a-jour", b"")
+        assert code == 200
+        assert len(appels) == 2
+        code, _ = _requete(instance, "POST", "/mise-a-jour", b"", origine=False)
+        assert code == 403
+    finally:
+        instance.shutdown()
+        instance.server_close()
+
+
+def test_mise_a_jour_indisponible_repond_503(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    def hors_ligne() -> dict[str, str]:
+        raise OSError("hors ligne")
+
+    monkeypatch.setattr(updates, "verifier_version", hors_ligne)
+    verificateur = VerificateurMiseAJour(tmp_path / "updates.json")
+    instance = ThreadingHTTPServer(("127.0.0.1", 0), partial(web.Handler, verificateur=verificateur))
+    threading.Thread(target=instance.serve_forever, daemon=True).start()
+    try:
+        code, corps = _requete(instance, "POST", "/mise-a-jour", b"")
+        assert code == 503
+        assert "error" in json.loads(corps)
+    finally:
+        instance.shutdown()
+        instance.server_close()

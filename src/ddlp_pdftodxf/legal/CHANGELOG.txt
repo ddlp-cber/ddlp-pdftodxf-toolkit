@@ -2,6 +2,15 @@ PDF 2 DXF Toolkit - Historique des versions
 
 Édition : outil interne DDLP, licence GNU AGPL-3.0 (voir LICENSE.txt).
 
+0.4.0 - préparation locale, non distribuée
+- Interface en français (par défaut), anglais, allemand et polonais, avec sélecteur de langue ; les
+  phrases du moteur sont traduites, une phrase inconnue reste en français.
+- Avertissement d'usage et historique des versions disponibles en quatre langues ; le texte
+  d'avertissement d'un DXF sans échelle suit la langue choisie.
+- Libellé de la boîte « Enregistrer sous » dans la langue de l'interface.
+- Application Windows : « Rechercher une mise à jour » en pied de page (contrôle automatique au plus
+  une fois par 24 h, lien vers le site DDLP Lab, aucun téléchargement automatique).
+
 0.3.0 - préparation locale, non distribuée
 - Moteur générique : cartouche repéré par ses libellés, échelle lue strictement (échelles de bâtiment
   uniquement, refus en cas d'ambiguïté), unité des cotes déduite et non supposée.
