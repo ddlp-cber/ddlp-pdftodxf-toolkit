@@ -74,6 +74,6 @@ Les formes remplies sans contour sont exportées en contour (calque `REMPLI`, ou
 
 ## Licence
 
-Ce logiciel est publié sous licence GNU Affero General Public License v3.0 (voir `LICENSE`), car il utilise PyMuPDF, lui-même sous AGPL-3.0. Le code source de la version 0.5.0 est disponible à l'adresse https://github.com/ddlp-cber/ddlp-pdftodxf-toolkit/tree/v0.5.0. Les composants tiers et leurs licences sont listés dans `src/ddlp_pdftodxf/legal/NOTICES.txt` (régénéré par `outils/generer_notices.py`) et accessibles depuis l'interface.
+Ce logiciel est publié sous licence GNU Affero General Public License v3.0 (voir `LICENSE`), car il utilise PyMuPDF, lui-même sous AGPL-3.0. Le code source de la version 0.5.1 est disponible à l'adresse https://github.com/ddlp-cber/ddlp-pdftodxf-toolkit/tree/v0.5.1. Les composants tiers et leurs licences sont listés dans `src/ddlp_pdftodxf/legal/NOTICES.txt` (régénéré par `outils/generer_notices.py`) et accessibles depuis l'interface.
 
 Les PDF d'essai de `samples/` proviennent d'une affaire cliente et ne sont pas publiés.

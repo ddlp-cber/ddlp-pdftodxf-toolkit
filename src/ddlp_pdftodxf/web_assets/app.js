@@ -207,13 +207,12 @@ function peindreMaj() {
   majBouton.disabled = etatMaj.etat === "cours";
 }
 
-// Le contrôle automatique est discret : un échec ou « à jour » n'affiche rien. Le bouton affiche toujours le résultat.
+// Le contrôle automatique (au démarrage) et le bouton affichent le même résultat : « à jour », « version disponible »
+// ou « vérification indisponible ». Le contrôle automatique réutilise le résultat des dernières 24 h (côté serveur).
 async function verifierMiseAJour(automatique) {
   if (!majActive || etatMaj.etat === "cours") return;
-  if (!automatique) {
-    etatMaj = { etat: "cours" };
-    peindreMaj();
-  }
+  etatMaj = { etat: "cours" };
+  peindreMaj();
   try {
     const reponse = await fetch(automatique ? "/mise-a-jour?auto=1" : "/mise-a-jour", {
       method: "POST",
@@ -225,10 +224,10 @@ async function verifierMiseAJour(automatique) {
       if (!LIEN_MAJ.test(data.url || "")) throw new Error();
       etatMaj = { etat: "disponible", version: String(data.version), url: data.url };
     } else {
-      etatMaj = { etat: automatique ? "" : "a_jour" };
+      etatMaj = { etat: "a_jour" };
     }
   } catch {
-    etatMaj = { etat: automatique ? "" : "indisponible" };
+    etatMaj = { etat: "indisponible" };
   }
   peindreMaj();
 }

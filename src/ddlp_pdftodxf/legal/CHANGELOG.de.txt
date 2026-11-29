@@ -2,6 +2,10 @@ DDLP pdf2dxf Toolkit - Versionshistorie
 
 Ausgabe: internes DDLP-Werkzeug, Lizenz GNU AGPL-3.0 (siehe LICENSE.txt).
 
+0.5.1 - lokale Vorbereitung, nicht verteilt
+- Update-Suche: Die automatische Prüfung beim Start zeigt nun ebenfalls ihr Ergebnis (« aktuell »,
+  « Version verfügbar » oder « Prüfung nicht verfügbar »), wie die Schaltfläche.
+
 0.5.0 - lokale Vorbereitung, nicht verteilt
 - Öffentlicher Name « DDLP pdf2dxf Toolkit » (Oberfläche, Fenster, Installationsprogramm,
   Verknüpfungen und Dokumente); Befehle, Installationskennung und Datenordner bleiben unverändert.

@@ -6,6 +6,7 @@
 # Modifié par : Cyril Bertez
 # Version : 1.6.0
 # Modifications :
+# - 2026-11-29 : Version 0.5.1 dans les assertions (adresse du code, historique) - CB
 # - 2026-11-29 : Pied de page de la charte (signature et contact en liens, sans mention d'auteur) - CB
 # - 2026-11-29 : Charte commune (variables.css, favicon) et nom public DDLP pdf2dxf Toolkit - CB
 # - 2026-11-28 : Route /mise-a-jour (application seulement, échec en 503) - CB
@@ -192,15 +193,15 @@ def test_session_inconnue(serveur: ThreadingHTTPServer) -> None:
 def test_licence_et_notices_accessibles(serveur: ThreadingHTTPServer) -> None:
     code, corps = _requete(serveur, "GET", "/")
     assert code == 200
-    assert b"https://github.com/ddlp-cber/ddlp-pdftodxf-toolkit/tree/v0.5.0" in corps
-    assert "Code source (v0.5.0)".encode() in corps
+    assert b"https://github.com/ddlp-cber/ddlp-pdftodxf-toolkit/tree/v0.5.1" in corps
+    assert "Code source (v0.5.1)".encode() in corps
     code, corps = _requete(serveur, "GET", "/licence")
     assert code == 200
     assert b"GNU AFFERO GENERAL PUBLIC LICENSE" in corps
     code, corps = _requete(serveur, "GET", "/notices")
     assert code == 200
     assert b"pymupdf" in corps.lower()
-    assert b"https://github.com/ddlp-cber/ddlp-pdftodxf-toolkit/tree/v0.5.0" in corps
+    assert b"https://github.com/ddlp-cber/ddlp-pdftodxf-toolkit/tree/v0.5.1" in corps
     code, corps = _requete(serveur, "GET", "/avertissement")
     assert code == 200
     assert "fourni sans garantie".encode() in corps
@@ -395,7 +396,7 @@ def test_catalogue_et_avertissement_traduits(serveur: ThreadingHTTPServer) -> No
     assert "fourni sans garantie".encode() in francais
     code, corps = _requete(serveur, "GET", "/historique?lang=de")
     assert code == 200
-    assert b"0.5.0" in corps
+    assert b"0.5.1" in corps
     assert "Versionshistorie".encode() in corps
     code, corps = _requete(serveur, "GET", "/licence?lang=en")
     assert code == 200
