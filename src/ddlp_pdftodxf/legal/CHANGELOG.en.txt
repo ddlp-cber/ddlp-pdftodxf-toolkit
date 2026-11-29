@@ -1,6 +1,15 @@
-PDF 2 DXF Toolkit - Version history
+DDLP pdf2dxf Toolkit - Version history
 
 Edition: internal DDLP tool, GNU AGPL-3.0 licence (see LICENSE.txt).
+
+0.5.0 - local preparation, not distributed
+- Public name “DDLP pdf2dxf Toolkit” (interface, window, installer, shortcuts and documents);
+  commands, installation identifier and data folder are unchanged.
+- Common DDLP graphic charter (revision 1.2.0) embedded: slanted orange brand stroke,
+  warning border, field borders, tab icon.
+- Charter footer: “A DDLP Lab tool” and “Talk about an automation need” open the DDLP Lab site;
+  the author’s presentation is centralised on the site.
+- Windows properties of the executable: product, publisher DDLP Lab and version.
 
 0.4.0 - local preparation, not distributed
 - Interface in French (default), English, German and Polish, with a language selector; engine

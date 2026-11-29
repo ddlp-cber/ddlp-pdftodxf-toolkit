@@ -1,20 +1,22 @@
-/* Valeurs de la charte DDLP : standards/charte-graphique.md et variables.css. */
+/* Les valeurs viennent de variables.css (copie identifiée de la charte DDLP) :
+   ce fichier ne redéfinit que des alias locaux. Charte : standards/charte-graphique.md. */
 :root {
   color-scheme: light;
-  --paper: #f3f0e7;
-  --paper-deep: #e8e3d6;
-  --white: #fffdf7;
-  --ink: #16201f;
-  --ink-soft: #44504e;
+  --paper: var(--ddlp-background);
+  --paper-deep: var(--ddlp-surface-muted);
+  --white: var(--ddlp-surface);
+  --ink: var(--ddlp-text);
+  --ink-soft: var(--ddlp-text-muted);
   --line: #c9c5b9;
-  --signal: #ff6339;
-  --acid: #d5ee52;
-  --error: #9b2b19;
-  --radius: 4px;
-  --font-sans: Arial, "Helvetica Neue", sans-serif;
-  --font-condensed: "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
-  --font-mono: Consolas, "Liberation Mono", monospace;
-  font: 15px/1.5 var(--font-sans);
+  --signal: var(--ddlp-primary);
+  --acid: var(--ddlp-local);
+  --warning: var(--ddlp-warning);
+  --error: var(--ddlp-error);
+  --radius: var(--ddlp-radius);
+  --font-sans: var(--ddlp-font-body);
+  --font-condensed: var(--ddlp-font-heading);
+  --font-mono: var(--ddlp-font-mono);
+  font: var(--ddlp-font-size)/1.5 var(--font-sans);
   color: var(--ink);
   background: var(--paper);
 }
@@ -49,7 +51,8 @@ a { color: inherit; text-underline-offset: 4px; }
 }
 
 .mark { padding: 5px 6px; background: var(--ink); color: var(--paper); }
-.brand-slash { color: #bb3a18; }
+/* Trait orange signal de la charte : 16 x 2 px, incliné de -60 degrés. */
+.brand-slash { width: 16px; height: 2px; background: var(--ddlp-brand-slash); transform: rotate(-60deg); }
 .local, .eyebrow, .metric small, .version {
   font: 700 0.75rem/1.4 var(--font-mono);
   letter-spacing: 0.07em;
@@ -72,7 +75,7 @@ a { color: inherit; text-underline-offset: 4px; }
   letter-spacing: 0.04em;
   color: var(--ink);
   background: var(--white);
-  border: 1px solid var(--ink);
+  border: 1px solid var(--ink-soft);
   border-radius: var(--radius);
 }
 .sr {
@@ -98,7 +101,7 @@ h1 {
   line-height: 0.95;
 }
 
-h1 em { color: #bb3a18; font: italic 400 0.72em/1 Georgia, serif; letter-spacing: -0.04em; }
+h1 em { color: var(--ink); font: italic 400 0.72em/1 Georgia, serif; letter-spacing: -0.04em; }
 .intro > p:last-child { max-width: 42rem; margin: 0; color: var(--ink-soft); font-size: 1.13rem; }
 
 .drop {
@@ -220,7 +223,7 @@ h1 em { color: #bb3a18; font: italic 400 0.72em/1 Georgia, serif; letter-spacing
   font-size: 0.9rem;
   color: var(--ink);
   background: var(--paper-deep);
-  border-left: 4px solid var(--signal);
+  border-left: 4px solid var(--warning);
   border-radius: var(--radius);
 }
 .avis strong { margin-right: 0.35em; }
@@ -277,7 +280,7 @@ h1 em { color: #bb3a18; font: italic 400 0.72em/1 Georgia, serif; letter-spacing
   font-size: 0.88rem;
 }
 
-.avertissement { background: #fff2e2; border-left: 4px solid var(--signal); }
+.avertissement { background: #fff2e2; border-left: 4px solid var(--warning); }
 .alerte { color: var(--error); background: #f8e8e4; border-left: 4px solid var(--error); }
 .prepare-footer { align-items: flex-end; margin-top: 18px; }
 .selection-summary { margin: 0; font-weight: 700; }
@@ -289,7 +292,10 @@ h1 em { color: #bb3a18; font: italic 400 0.72em/1 Georgia, serif; letter-spacing
   font-size: 0.88rem;
 }
 
-.site-credit strong { display: block; color: var(--ink); }
+.site-credit .credit { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.site-credit strong { color: var(--ink); }
+.site-credit .credit a { color: var(--ink-soft); }
+.site-credit .credit strong a { color: var(--ink); }
 .site-credit .legal { display: flex; flex-direction: column; gap: 4px; text-align: right; }
 .site-credit .legal a { color: var(--ink-soft); }
 .maj { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; gap: 4px 10px; }

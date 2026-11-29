@@ -2,17 +2,18 @@
 # Fichier : build.ps1
 # Créé le : 2026-11-27
 # Auteur : Cyril Bertez
-# Dernière modif : 2026-11-27
+# Dernière modif : 2026-11-29
 # Modifié par : Cyril Bertez
-# Version : 1.1.0
+# Version : 1.2.0
 # Modifications :
+# - 2026-11-29 : Propriétés de l'exécutable (nom public, éditeur DDLP Lab, version) via --version-file - CB
 # - 2026-11-27 : Installateur Inno Setup 7 (setup.iss), options -BundleOnly et -IsccPath - CB
 # - 2026-11-27 : Construction du dossier de l'application Windows (PyInstaller, WebView2), sans installateur - CB
 # =====================================================
 
 <#
 .SYNOPSIS
-Construit l'application Windows de PDF 2 DXF Toolkit (PyInstaller, onedir) puis son installateur (Inno Setup 7).
+Construit l'application Windows de DDLP pdf2dxf Toolkit (PyInstaller, onedir) puis son installateur (Inno Setup 7).
 
 .DESCRIPTION
 Environnement isolé dans build/venv-windows : le .venv de développement n'est pas modifié
@@ -99,9 +100,46 @@ try {
         'raise SystemExit(main())'
     )
 
+    # Propriétés Windows de l'exécutable : nom public, éditeur DDLP Lab et version du livrable (source : __version__).
+    $numbers = @("$version".Trim().Split('.') | ForEach-Object { [int]$_ })
+    while ($numbers.Count -lt 4) { $numbers += 0 }
+    $tuple = $numbers[0..3] -join ', '
+    $display = "$version".Trim()
+    $versionFile = Join-Path $work 'version-info.txt'
+    $versionText = @"
+VSVersionInfo(
+  ffi=FixedFileInfo(
+    filevers=($tuple),
+    prodvers=($tuple),
+    mask=0x3f,
+    flags=0x0,
+    OS=0x40004,
+    fileType=0x1,
+    subtype=0x0,
+    date=(0, 0)
+  ),
+  kids=[
+    StringFileInfo([
+      StringTable('040C04B0', [
+        StringStruct('CompanyName', 'DDLP Lab'),
+        StringStruct('FileDescription', 'DDLP pdf2dxf Toolkit'),
+        StringStruct('FileVersion', '$display'),
+        StringStruct('InternalName', '$name'),
+        StringStruct('LegalCopyright', 'DDLP Lab - licence AGPL-3.0'),
+        StringStruct('OriginalFilename', '$name.exe'),
+        StringStruct('ProductName', 'DDLP pdf2dxf Toolkit'),
+        StringStruct('ProductVersion', '$display')
+      ])
+    ]),
+    VarFileInfo([VarStruct('Translation', [0x040C, 1200])])
+  ]
+)
+"@
+    [System.IO.File]::WriteAllText($versionFile, $versionText, (New-Object System.Text.UTF8Encoding($false)))
+
     $pyinstaller = @($uvRun) + @(
         'python', '-m', 'PyInstaller', '--noconfirm', '--clean', '--onedir', '--windowed',
-        '--name', $name, '--icon', $icon,
+        '--name', $name, '--icon', $icon, '--version-file', $versionFile,
         '--distpath', $dist, '--workpath', $work, '--specpath', $work,
         '--paths', (Join-Path $root 'src'),
         '--add-data', "$($package)/web_assets:ddlp_pdftodxf/web_assets",

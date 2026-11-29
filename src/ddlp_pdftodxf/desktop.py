@@ -2,16 +2,17 @@
 # Fichier : desktop.py
 # Créé le : 2026-11-27
 # Auteur : Cyril Bertez
-# Dernière modif : 2026-11-28
+# Dernière modif : 2026-11-29
 # Modifié par : Cyril Bertez
-# Version : 1.2.0
+# Version : 1.3.0
 # Modifications :
+# - 2026-11-29 : Titre de fenêtre DDLP pdf2dxf Toolkit, dossier de données conservé - CB
 # - 2026-11-28 : Recherche de mise à jour dans le pied de page (état dans le dossier de données) - CB
 # - 2026-11-28 : Libellé de la boîte « Enregistrer sous » dans la langue de l'interface - CB
 # - 2026-11-27 : Fenêtre Windows (WebView2 via pywebview) pour l'interface locale - CB
 # =====================================================
 
-"""Application Windows : l'interface locale de PDF 2 DXF Toolkit dans une fenêtre WebView2.
+"""Application Windows : l'interface locale de DDLP pdf2dxf Toolkit dans une fenêtre WebView2.
 
 Le serveur écoute uniquement sur 127.0.0.1. L'enregistrement de l'archive des DXF et du
 rapport passe par la boîte « Enregistrer sous » de Windows. Les dépendances de fenêtre
@@ -32,7 +33,9 @@ import sys
 from tempfile import TemporaryDirectory
 from threading import Thread
 
-TITLE = "PDF 2 DXF Toolkit"
+TITLE = "DDLP pdf2dxf Toolkit"
+# Le dossier de données garde l'ancien nom : le journal et l'état des mises à jour survivent à la mise à niveau.
+NOM_DOSSIER_DONNEES = "PDF 2 DXF Toolkit"
 FOND = "#F3F0E7"
 logger = logging.getLogger("ddlp_pdftodxf.desktop")
 
@@ -40,7 +43,7 @@ logger = logging.getLogger("ddlp_pdftodxf.desktop")
 def dossier_donnees() -> Path:
     """Dossier utilisateur de l'application (journal), hors du paquet installé."""
     base = os.environ.get("LOCALAPPDATA")
-    return (Path(base) if base else Path.home()) / "DDLP" / "PDF 2 DXF Toolkit"
+    return (Path(base) if base else Path.home()) / "DDLP" / NOM_DOSSIER_DONNEES
 
 
 def configurer_journal() -> Path:

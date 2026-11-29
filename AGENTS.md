@@ -2,6 +2,20 @@
 
 Ce dépôt est public (AGPL-3.0). Le README décrit le produit. Ici, seulement ce qu'il ne faut pas deviner.
 
+## Règles communes DDLP
+
+Consulter le [Global Toolkit](../ddlp-global-toolkit/README.md) en lecture seule.
+Selon le changement, lire et appliquer les documents suivants avant de modifier
+le code ou de préparer une livraison.
+
+- Interface ou parcours utilisateur — [Charte graphique](../ddlp-global-toolkit/standards/charte-graphique.md)
+- Architecture ou traitement à chaîner — [Cadre de développement](../ddlp-global-toolkit/standards/cadre-developpement.md)
+- Construction ou distribution — [Guide de stack technique](../ddlp-global-toolkit/standards/stack-technique.md) et [Standard de livraison](../ddlp-global-toolkit/standards/livraison.md)
+- Recette — [Checklist de livraison](../ddlp-global-toolkit/modeles/socle-documentaire/CHECKLIST_LIVRAISON.md)
+
+Pour une interface, intégrer une copie identifiée des [variables CSS communes](../ddlp-global-toolkit/ressources/interface/variables.css)
+aux ressources du projet et relever sa révision dans la checklist de livraison.
+
 ## Fichiers à ne jamais ajouter
 
 `samples/`, `tmp/`, `dist/`, `build/`, `tests/test_samples.py`, `tests/test_thones.py`, et `docs/` sauf `docs/ia/`.

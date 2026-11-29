@@ -1,11 +1,11 @@
-PDF 2 DXF Toolkit - AVERTISSEMENT D'USAGE
-==========================================
+DDLP pdf2dxf Toolkit - AVERTISSEMENT D'USAGE
+=============================================
 
 Cet avertissement complète la licence GNU AGPL-3.0 (voir LICENSE.txt) sans la modifier.
 
 1. Nature de l'outil
 
-PDF 2 DXF Toolkit est un petit outil développé par DDLP pour ses propres besoins, puis partagé
+DDLP pdf2dxf Toolkit est un petit outil développé par DDLP pour ses propres besoins, puis partagé
 tel quel, gratuitement. Il n'est ni un produit commercial, ni un service, ni un logiciel certifié.
 Il est fourni sans garantie d'aucune sorte, comme le prévoient les articles 15 et 16 de la
 licence AGPL-3.0.

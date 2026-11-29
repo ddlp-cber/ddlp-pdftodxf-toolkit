@@ -2,10 +2,11 @@
 # Fichier : langues.py
 # Créé le : 2026-11-28
 # Auteur : Cyril Bertez
-# Dernière modif : 2026-11-28
+# Dernière modif : 2026-11-29
 # Modifié par : Cyril Bertez
-# Version : 1.1.0
+# Version : 1.2.0
 # Modifications :
+# - 2026-11-29 : Pied de page de la charte : lien de contact, mention d'auteur retirée - CB
 # - 2026-11-28 : Textes de la recherche de mise à jour - CB
 # - 2026-11-28 : Interface et phrases en français, anglais, allemand et polonais - CB
 # =====================================================
@@ -119,11 +120,11 @@ INTERFACE: dict[str, dict[str, str]] = {
         "pl": "Zapisz {n} DXF",
     },
     "credit.titre": {"fr": "Un outil DDLP Lab", "en": "A DDLP Lab tool", "de": "Ein Werkzeug von DDLP Lab", "pl": "Narzędzie DDLP Lab"},
-    "credit.auteur": {
-        "fr": "Développé par Cyril Bertez",
-        "en": "Developed by Cyril Bertez",
-        "de": "Entwickelt von Cyril Bertez",
-        "pl": "Opracował Cyril Bertez",
+    "credit.contact": {
+        "fr": "Parler d’un besoin d’automatisation",
+        "en": "Talk about an automation need",
+        "de": "Über einen Automatisierungsbedarf sprechen",
+        "pl": "Porozmawiaj o potrzebie automatyzacji",
     },
     "lien.avertissement": {
         "fr": "Avertissement d’usage (TXT)",

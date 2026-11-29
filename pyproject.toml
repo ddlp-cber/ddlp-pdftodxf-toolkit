@@ -1,6 +1,6 @@
 [project]
 name = "ddlp-pdftodxf"
-version = "0.4.0"
+version = "0.5.0"
 description = "Conversion de planches PDF architecte vers DXF"
 readme = "README.md"
 license = "AGPL-3.0-only"

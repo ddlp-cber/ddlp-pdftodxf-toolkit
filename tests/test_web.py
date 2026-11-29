@@ -2,10 +2,12 @@
 # Fichier : test_web.py
 # Créé le : 2026-11-27
 # Auteur : Cyril Bertez
-# Dernière modif : 2026-11-28
+# Dernière modif : 2026-11-29
 # Modifié par : Cyril Bertez
-# Version : 1.5.0
+# Version : 1.6.0
 # Modifications :
+# - 2026-11-29 : Pied de page de la charte (signature et contact en liens, sans mention d'auteur) - CB
+# - 2026-11-29 : Charte commune (variables.css, favicon) et nom public DDLP pdf2dxf Toolkit - CB
 # - 2026-11-28 : Route /mise-a-jour (application seulement, échec en 503) - CB
 # - 2026-11-28 : Catalogue de langues, avertissement traduit, texte DXF sans échelle - CB
 # - 2026-11-27 : Le pied de page et les notices indiquent l'adresse du code source - CB
@@ -26,6 +28,7 @@ import io
 import json
 import os
 from pathlib import Path
+import re
 import threading
 import time
 import urllib.error
@@ -36,7 +39,7 @@ import ezdxf
 import pymupdf as fitz
 import pytest
 
-from ddlp_pdftodxf import updates, web
+from ddlp_pdftodxf import __version__, updates, web
 from ddlp_pdftodxf.updates import VerificateurMiseAJour
 from pdf_synthetiques import LONGUEUR_FILTRE_MM, ajouter_planche
 
@@ -189,18 +192,37 @@ def test_session_inconnue(serveur: ThreadingHTTPServer) -> None:
 def test_licence_et_notices_accessibles(serveur: ThreadingHTTPServer) -> None:
     code, corps = _requete(serveur, "GET", "/")
     assert code == 200
-    assert b"https://github.com/ddlp-cber/ddlp-pdftodxf-toolkit/tree/v0.4.0" in corps
-    assert "Code source (v0.4.0)".encode() in corps
+    assert b"https://github.com/ddlp-cber/ddlp-pdftodxf-toolkit/tree/v0.5.0" in corps
+    assert "Code source (v0.5.0)".encode() in corps
     code, corps = _requete(serveur, "GET", "/licence")
     assert code == 200
     assert b"GNU AFFERO GENERAL PUBLIC LICENSE" in corps
     code, corps = _requete(serveur, "GET", "/notices")
     assert code == 200
     assert b"pymupdf" in corps.lower()
-    assert b"https://github.com/ddlp-cber/ddlp-pdftodxf-toolkit/tree/v0.4.0" in corps
+    assert b"https://github.com/ddlp-cber/ddlp-pdftodxf-toolkit/tree/v0.5.0" in corps
     code, corps = _requete(serveur, "GET", "/avertissement")
     assert code == 200
     assert "fourni sans garantie".encode() in corps
+
+
+def test_charte_commune_embarquee_et_nom_public(serveur: ThreadingHTTPServer) -> None:
+    code, accueil = _requete(serveur, "GET", "/")
+    assert code == 200
+    assert b'href="/variables.css"' in accueil
+    assert accueil.index(b"/variables.css") < accueil.index(b"/style.css")
+    assert b"<title>DDLP pdf2dxf Toolkit</title>" in accueil
+    # Pied de page de la charte : signature et contact en liens, aucune mention d'auteur.
+    assert b'<a href="https://ddlp.ovh/" target="_blank" rel="noopener noreferrer" data-i18n="credit.titre">' in accueil
+    assert b'href="https://ddlp.ovh/contact/"' in accueil
+    assert b"Cyril" not in accueil
+    code, variables = _requete(serveur, "GET", "/variables.css")
+    assert code == 200
+    assert variables.startswith("/* Charte graphique DDLP — révision ".encode())
+    assert b"--ddlp-brand-slash" in variables
+    code, favicon = _requete(serveur, "GET", "/favicon.png")
+    assert code == 200
+    assert favicon.startswith(b"\x89PNG")
 
 
 def test_controles_concurrents_ne_vident_pas_les_exports(serveur: ThreadingHTTPServer, tmp_path: Path) -> None:
@@ -373,7 +395,7 @@ def test_catalogue_et_avertissement_traduits(serveur: ThreadingHTTPServer) -> No
     assert "fourni sans garantie".encode() in francais
     code, corps = _requete(serveur, "GET", "/historique?lang=de")
     assert code == 200
-    assert b"0.4.0" in corps
+    assert b"0.5.0" in corps
     assert "Versionshistorie".encode() in corps
     code, corps = _requete(serveur, "GET", "/licence?lang=en")
     assert code == 200
@@ -400,7 +422,10 @@ def test_export_sans_echelle_ecrit_l_avertissement_dans_la_langue(
 def test_historique_accessible(serveur: ThreadingHTTPServer) -> None:
     code, corps = _requete(serveur, "GET", "/historique")
     assert code == 200
-    assert "0.4.0".encode() in corps
+    # La première entrée de l'historique livré est la version du livrable.
+    entrees = [ligne for ligne in corps.decode("utf-8").splitlines() if re.match(r"^\d+\.\d+\.\d+ - ", ligne)]
+    assert entrees[0].startswith(f"{__version__} - ")
+    assert "DDLP pdf2dxf Toolkit".encode() in corps
 
 
 def test_page_d_accueil_signale_l_enregistrement_natif_seulement_dans_l_application(

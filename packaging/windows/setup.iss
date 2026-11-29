@@ -2,15 +2,19 @@
 ; Fichier : setup.iss
 ; Créé le : 2026-11-27
 ; Auteur : Cyril Bertez
-; Dernière modif : 2026-11-27
+; Dernière modif : 2026-11-29
 ; Modifié par : Cyril Bertez
-; Version : 1.0.0
+; Version : 1.1.0
 ; Modifications :
+; - 2026-11-29 : Version de fichier de l'installateur (VersionInfoVersion) - CB
+; - 2026-11-29 : Nom public DDLP pdf2dxf Toolkit (AppId, exécutable et dossier de données conservés) - CB
 ; - 2026-11-27 : Installateur Inno Setup 7 de PDF 2 DXF Toolkit (licence AGPL, contrôle WebView2) - CB
 ; =====================================================
 ; Paramètres attendus (passés par build.ps1) : /DAppVersion=... /DBundleDir=...
 
-#define AppName "PDF 2 DXF Toolkit"
+#define AppName "DDLP pdf2dxf Toolkit"
+; Ancien nom public : sert à retirer les anciens raccourcis lors d'une mise à niveau.
+#define OldAppName "PDF 2 DXF Toolkit"
 #define AppExe "DDLP-PDFtoDXF-Toolkit.exe"
 
 [Setup]
@@ -18,9 +22,12 @@ AppId={{929D8D67-E12A-4D15-B1F3-4F76A563D1D1}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppPublisher=DDLP Lab
+VersionInfoVersion={#AppVersion}.0
+VersionInfoDescription={#AppName} Setup
 AppPublisherURL=https://ddlp.ovh/
 AppSupportURL=https://ddlp.ovh/contact/
-DefaultDirName={localappdata}\Programs\PDF 2 DXF Toolkit
+; Une mise à niveau garde le dossier d'installation déjà choisi (même AppId) : seul un nouveau poste utilise ce nom.
+DefaultDirName={localappdata}\Programs\{#AppName}
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64os
@@ -56,6 +63,10 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 [Files]
 Source: "{#BundleDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
+[InstallDelete]
+Type: files; Name: "{userprograms}\{#OldAppName}.lnk"
+Type: files; Name: "{userdesktop}\{#OldAppName}.lnk"
+
 [Icons]
 Name: "{userprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"; WorkingDir: "{app}"
 Name: "{userdesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; WorkingDir: "{app}"; Tasks: desktopicon
@@ -63,9 +74,9 @@ Name: "{userdesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; WorkingDir: "{app
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "{cm:OpenApp,{#AppName}}"; Flags: nowait postinstall skipifsilent
 
-; Journal de l'application (dossier propre à PDF 2 DXF Toolkit, le dossier DDLP parent est conservé).
+; Journal de l'application (le dossier de données garde son nom d'origine, le dossier DDLP parent est conservé).
 [UninstallDelete]
-Type: filesandordirs; Name: "{localappdata}\DDLP\PDF 2 DXF Toolkit"
+Type: filesandordirs; Name: "{localappdata}\DDLP\{#OldAppName}"
 
 [Code]
 function HasWebView2(RootKey: Integer): Boolean;

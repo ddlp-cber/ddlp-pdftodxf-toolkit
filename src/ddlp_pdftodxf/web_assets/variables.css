@@ -1,0 +1,19 @@
+/* Charte graphique DDLP — révision 1.2.0 */
+:root {
+  --ddlp-background: #f3f0e7;
+  --ddlp-surface: #fffdf7;
+  --ddlp-surface-muted: #e8e3d6;
+  --ddlp-text: #16201f;
+  --ddlp-text-muted: #44504e;
+  --ddlp-primary: #ff6339;
+  --ddlp-brand-slash: #ff6339;
+  --ddlp-local: #d5ee52;
+  --ddlp-warning: #875219;
+  --ddlp-error: #9b2b19;
+
+  --ddlp-font-body: Arial, "Helvetica Neue", sans-serif;
+  --ddlp-font-heading: "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --ddlp-font-mono: Consolas, "Liberation Mono", monospace;
+  --ddlp-font-size: 15px;
+  --ddlp-radius: 4px;
+}

@@ -1,6 +1,8 @@
 # ddlp-pdftodxf
 
-Conversion de planches PDF architecte vers DXF en millimètres bâtiment.
+**DDLP pdf2dxf Toolkit** : conversion de planches PDF architecte vers DXF en millimètres bâtiment. Le paquet Python, les commandes (`pdftodxf`, `pdftodxf-essai`, `pdftodxf-app`) et l'exécutable gardent leurs noms techniques d'origine.
+
+L'interface embarque une copie identifiée de la charte graphique commune (`src/ddlp_pdftodxf/web_assets/variables.css`, révision indiquée sur sa première ligne et relevée dans `CHECKLIST_LIVRAISON.md`).
 
 ```text
 uv sync
@@ -22,7 +24,7 @@ Le script construit, avec PyInstaller, le dossier `dist/windows/DDLP-PDFtoDXF-To
 
 Options : `-BundleOnly` s'arrête au dossier (Inno Setup n'est alors pas nécessaire) ; `-IsccPath` indique un autre `ISCC.exe` (par défaut `C:\Program Files\Inno Setup 7\ISCC.exe`). Prérequis : `uv`, Inno Setup 7 et, pour exécuter l'application, Microsoft Edge WebView2. La version vient de `__version__` (`src/ddlp_pdftodxf/__init__.py`).
 
-Dans cette fenêtre, l'archive des DXF et le rapport CSV s'enregistrent par la boîte « Enregistrer sous » de Windows. Le journal est écrit dans `%LOCALAPPDATA%\DDLP\PDF 2 DXF Toolkit\journal.log`. Le pied de page propose « Rechercher une mise à jour » : l'application lit `https://ddlp.ovh/downloads/pdftodxf-toolkit/latest.json` (contrôle automatique au plus une fois par 24 h, résultat gardé dans `updates.json` du même dossier). Le manifeste est un fichier `{"version": "X.Y.Z", "url": "https://ddlp.ovh/..."}` à publier à chaque livraison ; seul un lien `https` vers `ddlp.ovh` est accepté, rien n'est téléchargé ni installé automatiquement. Tant que le manifeste n'est pas publié, la recherche répond « Vérification indisponible pour le moment ». Pour lancer la fenêtre sans construire : `uv run --group windows-build pdftodxf-app`. Pour régénérer l'icône : `uv run python packaging/windows/generer_icone.py`.
+Dans cette fenêtre, l'archive des DXF et le rapport CSV s'enregistrent par la boîte « Enregistrer sous » de Windows. Le journal est écrit dans `%LOCALAPPDATA%\DDLP\PDF 2 DXF Toolkit\journal.log` (le dossier de données garde l'ancien nom du produit, pour que la mise à niveau retrouve le journal et l'état des mises à jour). Le pied de page propose « Rechercher une mise à jour » : l'application lit `https://ddlp.ovh/downloads/pdftodxf-toolkit/latest.json` (contrôle automatique au plus une fois par 24 h, résultat gardé dans `updates.json` du même dossier). Le manifeste est un fichier `{"version": "X.Y.Z", "url": "https://ddlp.ovh/..."}` à publier à chaque livraison ; seul un lien `https` vers `ddlp.ovh` est accepté, rien n'est téléchargé ni installé automatiquement. Tant que le manifeste n'est pas publié, la recherche répond « Vérification indisponible pour le moment ». Pour lancer la fenêtre sans construire : `uv run --group windows-build pdftodxf-app`. Pour régénérer l'icône : `uv run python packaging/windows/generer_icone.py`.
 
 ## Navigateur et recette
 
@@ -72,6 +74,6 @@ Les formes remplies sans contour sont exportées en contour (calque `REMPLI`, ou
 
 ## Licence
 
-Ce logiciel est publié sous licence GNU Affero General Public License v3.0 (voir `LICENSE`), car il utilise PyMuPDF, lui-même sous AGPL-3.0. Le code source de la version 0.4.0 est disponible à l'adresse https://github.com/ddlp-cber/ddlp-pdftodxf-toolkit/tree/v0.4.0. Les composants tiers et leurs licences sont listés dans `src/ddlp_pdftodxf/legal/NOTICES.txt` (régénéré par `outils/generer_notices.py`) et accessibles depuis l'interface.
+Ce logiciel est publié sous licence GNU Affero General Public License v3.0 (voir `LICENSE`), car il utilise PyMuPDF, lui-même sous AGPL-3.0. Le code source de la version 0.5.0 est disponible à l'adresse https://github.com/ddlp-cber/ddlp-pdftodxf-toolkit/tree/v0.5.0. Les composants tiers et leurs licences sont listés dans `src/ddlp_pdftodxf/legal/NOTICES.txt` (régénéré par `outils/generer_notices.py`) et accessibles depuis l'interface.
 
 Les PDF d'essai de `samples/` proviennent d'une affaire cliente et ne sont pas publiés.

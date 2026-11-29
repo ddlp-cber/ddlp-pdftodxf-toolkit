@@ -2,10 +2,11 @@
 # Fichier : web.py
 # Créé le : 2026-11-27
 # Auteur : Cyril Bertez
-# Dernière modif : 2026-11-28
+# Dernière modif : 2026-11-29
 # Modifié par : Cyril Bertez
-# Version : 1.8.0
+# Version : 1.9.0
 # Modifications :
+# - 2026-11-29 : Routes /variables.css (charte commune embarquée) et /favicon.png, nom public DDLP pdf2dxf Toolkit - CB
 # - 2026-11-28 : Route /mise-a-jour (recherche de version, application Windows) - CB
 # - 2026-11-28 : Catalogue de langues, avertissement et historique traduits, langue du DXF sans échelle - CB
 # - 2026-11-27 : Lien vers le code source de la version affichée, à côté de la licence - CB
@@ -138,7 +139,7 @@ def main() -> None:
     _installer_arret_console()
     serveur = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     url = f"http://127.0.0.1:{serveur.server_port}/"
-    logger.info("PDF 2 DXF Toolkit : %s", url)
+    logger.info("DDLP pdf2dxf Toolkit : %s", url)
     logger.info("Fermez cette fenêtre pour arrêter l'application.")
     webbrowser.open(url)
     try:
@@ -176,6 +177,8 @@ class Handler(BaseHTTPRequestHandler):
             "/": ("index.html", "text/html; charset=utf-8"),
             "/app.js": ("app.js", "text/javascript; charset=utf-8"),
             "/style.css": ("style.css", "text/css; charset=utf-8"),
+            "/variables.css": ("variables.css", "text/css; charset=utf-8"),
+            "/favicon.png": ("favicon.png", "image/png"),
         }
         ressource = fichiers.get(chemin)
         if ressource:
