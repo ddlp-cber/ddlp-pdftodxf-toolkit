@@ -5,6 +5,7 @@ DDLP pdf2dxf Toolkit - Historique des versions
 0.5.1 - préparation locale, non distribuée
 - Recherche de mise à jour : le contrôle automatique au démarrage affiche aussi son résultat (« à jour »,
   « version disponible » ou « vérification indisponible »), comme le bouton.
+- Lien « Aide et ressources · NotebookLM » sous l'introduction. Le PDF n'est pas transmis.
 
 0.5.0 - préparation locale, non distribuée
 - Nom public « DDLP pdf2dxf Toolkit » (interface, fenêtre, installateur, raccourcis et documents) ;

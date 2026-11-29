@@ -4,8 +4,9 @@
 # Auteur : Cyril Bertez
 # Dernière modif : 2026-11-29
 # Modifié par : Cyril Bertez
-# Version : 1.2.0
+# Version : 1.3.0
 # Modifications :
+# - 2026-11-29 : Lien « Aide et ressources · NotebookLM » sous l'introduction - CB
 # - 2026-11-29 : Pied de page de la charte : lien de contact, mention d'auteur retirée - CB
 # - 2026-11-28 : Textes de la recherche de mise à jour - CB
 # - 2026-11-28 : Interface et phrases en français, anglais, allemand et polonais - CB
@@ -43,6 +44,12 @@ INTERFACE: dict[str, dict[str, str]] = {
         "en": "Pick the sheets to convert, adjust the sorting, then save one DXF per kept sheet.",
         "de": "Wählen Sie die Pläne zum Umwandeln, korrigieren Sie die Sortierung und speichern Sie ein DXF je übernommenem Plan.",
         "pl": "Wskaż arkusze do konwersji, popraw podział, potem zapisz jeden DXF na zachowany arkusz.",
+    },
+    "lien.notebook": {
+        "fr": "Aide et ressources · NotebookLM",
+        "en": "Help and resources · NotebookLM",
+        "de": "Hilfe und Ressourcen · NotebookLM",
+        "pl": "Pomoc i materiały · NotebookLM",
     },
     "avis.aria": {
         "fr": "Avertissement d’usage",

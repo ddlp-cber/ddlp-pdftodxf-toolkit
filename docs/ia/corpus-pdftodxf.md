@@ -1,18 +1,18 @@
-# Corpus technique DDLP pdf2dxf Toolkit
+# DDLP pdf2dxf Toolkit · Corpus technique · v0.5.1
 
-Outil : DDLP pdf2dxf Toolkit (ancien nom : PDF 2 DXF Toolkit, repris tel quel dans le dossier de données `%LOCALAPPDATA%\DDLP\PDF 2 DXF Toolkit`). Paquet Python : `ddlp-pdftodxf`. Version lue : `0.5.1` (`__version__` dans `src/ddlp_pdftodxf/__init__.py`). Révision consultée : copie de travail du 2026-11-29 au-dessus de `5e2b0d0` (tag `v0.5.0`, publié) ; le tag `v0.5.1` reste à créer. Les tags `v0.3.0`, `v0.4.0` et `v0.5.0` existent sur le dépôt distant (`git ls-remote --tags origin`). Adresse de code dérivée : `SOURCE_URL` = `https://github.com/ddlp-cber/ddlp-pdftodxf-toolkit/tree/v0.5.1`. Charte graphique embarquée : révision `1.2.0` (`web_assets/variables.css`, copie identique à celle du Global Toolkit).
+Outil : DDLP pdf2dxf Toolkit (ancien nom : PDF 2 DXF Toolkit, repris tel quel dans le dossier de données `%LOCALAPPDATA%\DDLP\PDF 2 DXF Toolkit`). Paquet Python : `ddlp-pdftodxf`. Version du produit : `0.5.1` (`__version__` dans `src/ddlp_pdftodxf/__init__.py`). Édition : outil interne DDLP, licence GNU AGPL-3.0. Révision du code : tag `v0.5.1`. Le commit `0167210` (2026-11-29) ne contenait pas le lien NotebookLM. Ce corpus décrit la 0.5.1 avec ce lien. Tags distants : `v0.3.0`, `v0.4.0`, `v0.5.0` et `v0.5.1`. Statut de distribution : `CHANGELOG.txt` qualifie la 0.5.1 de « préparation locale, non distribuée ». Le manifeste `https://ddlp.ovh/downloads/pdftodxf-toolkit/latest.json` a répondu HTTP 404 le 2026-11-29. Aucune release GitHub n’était publiée à cette date. L’installateur construit pour cette version se nomme `DDLP-PDFtoDXF-Toolkit-0.5.1-Windows-x64-Setup.exe`. Le canal de téléchargement est inactif. Adresse de code dérivée : `SOURCE_URL` = `https://github.com/ddlp-cber/ddlp-pdftodxf-toolkit/tree/v0.5.1`. Charte graphique embarquée : révision `1.2.0` (`web_assets/variables.css`, copie identique à celle du Global Toolkit).
 
 Alias attestés : `pdftodxf` (script navigateur), `pdftodxf-essai` (recette), `pdftodxf-app` (fenêtre Windows), titre de fenêtre `DDLP pdf2dxf Toolkit`, exécutable `DDLP-PDFtoDXF-Toolkit.exe`.
 
 Sigles : DXF, format de dessin ; PDF, document source ; CAO, logiciel de dessin destinataire ; AGPL-3.0, licence du paquet (GNU Affero General Public License v3.0), retenue parce que PyMuPDF est sous AGPL-3.0 (`README.md`). CSV : fichier de rapport, séparateur `;`.
 
-Sources croisées : `README.md`, `AGENTS.md`, `pyproject.toml`, `src/ddlp_pdftodxf/` (`planches.py`, `cartouche.py`, `cotes.py`, `export_dxf.py`, `web.py`, `desktop.py`, `essai.py`, `langues.py`, `updates.py`), `src/ddlp_pdftodxf/web_assets/` (`app.js`, `index.html`, `style.css`, `variables.css`, `favicon.png`), `src/ddlp_pdftodxf/legal/` (`AVERTISSEMENT*.txt`, `CHANGELOG*.txt`), `packaging/windows/build.ps1`, `packaging/windows/setup.iss`, `tests/test_synthetique.py`, `tests/test_web.py`, `tests/test_langues.py`, `tests/test_updates.py`, `tests/pdf_synthetiques.py`. Exécution de ces quatre fichiers de test avec `uv run pytest -q` le 2026-11-29 : 94 réussis.
+Sources croisées : `docs/ia/guide-utilisateur.md`, `README.md`, `AGENTS.md`, `pyproject.toml`, `src/ddlp_pdftodxf/` (`planches.py`, `cartouche.py`, `cotes.py`, `export_dxf.py`, `web.py`, `desktop.py`, `essai.py`, `langues.py`, `updates.py`), `src/ddlp_pdftodxf/web_assets/` (`app.js`, `index.html`, `style.css`, `variables.css`, `favicon.png`), `src/ddlp_pdftodxf/legal/` (`AVERTISSEMENT*.txt`, `CHANGELOG*.txt`), `packaging/windows/build.ps1`, `packaging/windows/setup.iss`, `tests/test_synthetique.py`, `tests/test_web.py`, `tests/test_langues.py`, `tests/test_updates.py`, `tests/pdf_synthetiques.py`. Exécution de ces quatre fichiers de test avec `uv run pytest -q` le 2026-11-29 : 94 réussis.
 
 Divergences et points à confirmer :
 
-- `CHANGELOG.txt` (et ses traductions) qualifie encore les versions 0.2.0 à 0.5.1 de « préparation locale, non distribuée », alors que les tags `v0.3.0` et `v0.4.0` existent sur le dépôt distant. Les sources ne disent pas si un installateur a été publié. La 0.5.1 garde ce statut tant que son installateur n'est pas publié.
+- `CHANGELOG.txt` (et ses traductions) qualifie encore les versions 0.2.0 à 0.5.1 de « préparation locale, non distribuée », alors que les tags `v0.3.0` et `v0.4.0` existent sur le dépôt distant. Les tags de code existent, y compris `v0.5.1`. Le canal de téléchargement reste inactif : manifeste HTTP 404 le 2026-11-29, aucune release GitHub. La 0.5.1 garde le statut « préparation locale, non distribuée ».
 - Choix assumés, hors règle « pas de valeur devinée » prise au sens strict : l'unité des cotes est déduite des traits voisins (section 9, refus si elle ne domine pas d'au moins trois fois) ; les calques d'outil `GEO`, `REMPLI`, `CARTOUCHE`, `COTE`, `NIVEAU`, `TEXTE` sont attribués par analyse quand le PDF n'a aucun calque nommé (section 8). Ces deux comportements sont acceptés par le propriétaire du produit (2026-11-29) et ne changent pas dans la 0.5.x.
-- Le manifeste de mise à jour `https://ddlp.ovh/downloads/pdftodxf-toolkit/latest.json` a répondu HTTP 404 le 2026-11-28. `README.md` indique que la recherche répond « Vérification indisponible pour le moment » tant qu’il n’est pas publié.
+- Le manifeste de mise à jour `https://ddlp.ovh/downloads/pdftodxf-toolkit/latest.json` a répondu HTTP 404 le 2026-11-29. `README.md` indique que la recherche répond « Vérification indisponible pour le moment » tant qu’il n’est pas publié.
 
 Changements de la 0.5.0 à la 0.5.1 : le contrôle automatique de mise à jour affiche son résultat (`app.js`, `verifierMiseAJour`). Rien d'autre.
 
@@ -77,14 +77,14 @@ Repère interne : origine en haut à gauche de la page affichée, Y vers le bas 
 
 | Ordre | Condition | Décision | Raison |
 | --- | --- | --- | --- |
-| 1 | `nb_traits` < `TRACES_MIN` (30) | `ecarter` | peu de tracés vectoriels |
-| 2 | couverture d’image ≥ `COUVERTURE_IMAGE_MAX` (0,25) | `ecarter` | fond cartographique ou image |
-| 3 | le titre en minuscules contient `photo` ou `insertion` | `ecarter` | photographies |
-| 4 | le titre en minuscules contient `situation` | `ecarter` | plan de situation |
-| 5 | `nb_textes` = 0 | `ecarter` | aucun texte lisible |
-| 6 | `echelle.valeur` vide et `echelle.motif` = `ambigue` | `ecarter` | plusieurs échelles |
-| 7 | `echelle.valeur` vide | `ecarter` | échelle absente ou illisible |
-| 8 | `echelle.valeur` entier | `garder` | planche vectorielle au 1:n |
+| 1 | `nb_traits` < `TRACES_MIN` (30) | `ecarter` | peu de tracés vectoriels : page de garde, photographies ou texte seul |
+| 2 | couverture d’image ≥ `COUVERTURE_IMAGE_MAX` (0,25) | `ecarter` | fond cartographique ou image couvrant une grande part de la page, hors dessin vectoriel |
+| 3 | le titre en minuscules contient `photo` ou `insertion` | `ecarter` | photographies, pas de géométrie à vectoriser |
+| 4 | le titre en minuscules contient `situation` | `ecarter` | plan de situation : fond cartographique, hors modèle bâtiment |
+| 5 | `nb_textes` = 0 | `ecarter` | aucun texte lisible (texte vectorisé ou export sans cartouche) : échelle impossible à lire, page non convertie |
+| 6 | `echelle.valeur` vide et `echelle.motif` = `ambigue` | `ecarter` | plusieurs échelles sur la page (jetons lus) : échelle non certaine, page non convertie |
+| 7 | `echelle.valeur` vide | `ecarter` | échelle absente ou illisible, avec « (lu : …) » si des jetons ont été lus : page non convertie |
+| 8 | `echelle.valeur` entier admis | `garder` | planche vectorielle au 1:n (échelle lue près du libellé du cartouche, ou dans le dessin) |
 
 ```mermaid
 flowchart TD
@@ -108,7 +108,7 @@ La couverture d’image est la somme des aires des boîtes d’images divisée p
 
 `limite`, renseignée seulement si la décision automatique est `garder` (`_auditer_page`) : si le titre contient ` et `, texte « deux vues sur la meme planche, exportees ensemble » ; si le titre contient `façade` ou `facade`, texte « plusieurs facades sur la meme planche, exportees ensemble ». Ces limites n’empêchent pas l’export. Les accents manquent dans ces deux chaînes du code.
 
-Le tri affiché est une proposition. L’interface peut passer une page de `ecarter` à `garder` (`app.js`, `choisir`). L’export HTTP ne rappelle pas `_decider`. Il exige `Planche.echelle_export` et au moins un segment ou une polyligne (`web._exporter`). Une page « situation » qui possède déjà une échelle lue peut donc être exportée si l’utilisateur la garde.
+Le tri affiché est une proposition. L’interface peut passer une page de `ecarter` à `garder` (`app.js`, `choisir`). L’export HTTP ne rappelle pas `_decider`. Il exige `Planche.echelle_export` et au moins un segment ou une polyligne (`web._exporter`). Une page « situation » qui possède déjà une échelle lue peut donc être exportée si l’utilisateur la garde. Une page gardée sans échelle retenue, et sans export sans échelle activé, n’est pas exportée : l’interface affiche « Échelle absente du cartouche. Cette page n’est pas exportée pour l’instant. » Si le bouton sans échelle est proposé, la suite est « Pour l’exporter malgré tout, cliquez sur « Convertir sans échelle » ci-dessus ; sinon elle sera ignorée. » Sinon la suite est « Aucune échelle n’est inventée. »
 
 ## 5. Cartouche
 
@@ -179,7 +179,7 @@ Relations : les jetons non admis restent dans `ResultatEchelle.lues` (au plus 6 
 
 `_sans_echelle_possible` est vrai seulement si la page a au moins 30 tracés, une couverture d’image < 0,25, un titre sans `photo`, `insertion` ni `situation`, et soit aucun texte, soit `echelle.valeur` vide. La décision automatique reste `ecarter`.
 
-L’interface n’affiche le bouton « Convertir sans échelle » que si `sans_echelle_possible` et pas d’échelle (`app.js`, `blocSansEchelle`). L’activer force la décision locale à `garder`. L’écarter rétablit la proposition.
+L’interface affiche le bouton « Convertir sans échelle (à régler dans la CAO) » lorsque `sans_echelle_possible` est vrai et que la page n’a pas d’échelle retenue (`app.js`, `blocSansEchelle`). Avant activation, le texte est « Page vectorielle dont l’échelle n’a pas pu être lue (texte vectorisé, échelle absente ou ambiguë). Vous pouvez la convertir à l’échelle du papier et régler le facteur dans votre CAO. » L’activer force la décision locale à `garder` et affiche « Sans échelle. Le DXF sera à l’échelle du papier (1:1, en mm) : mesurez une cote connue dans votre CAO et mettez le dessin à l’échelle avant tout usage. Aucun contrôle des cotes n’est possible. » Le désactiver rétablit la proposition. Les quatre premiers refus (moins de 30 tracés, image, photo ou insertion, situation) ne proposent pas ce bouton.
 
 À l’export, `web._exporter` n’applique ce mode que si le numéro de page est dans le champ JSON `sans_echelle`, lui-même sous-ensemble de `pages`. Sinon `ValueError` « Demande invalide ». Page non éligible : « export sans échelle impossible ». Page sans `echelle_export` : « échelle absente, export refusé ». `ecrire_dxf` lève `ValueError` « échelle absente » si on l’appelle sans ce drapeau (`test_export_sans_echelle_a_l_echelle_papier_avec_avertissement`).
 
@@ -250,6 +250,8 @@ flowchart TD
 
 Relations : `analyser` transmet les cotes et les segments `GEO` à `analyser_cotes`, avec l’échelle de la planche. `evaluer_verification` lit `AnalyseCotes` et les champs de `Planche`. Branche `indeterminee` : état `non_verifiee`, message sur plusieurs unités. Branche zéro cote lue : `non_verifiee`, consigne de mesurer dans la CAO. Branche unité vide et cotes lues > 0 : `suspecte`. Branche `ok / lues` < `SEUIL_COTES_SUSPECT` (0,5) : `suspecte`. Branche `ok` égal à `lues` : `verifiee`. Branche intermédiaire : `partielle`. Une planche sans cote n’est pas déclarée vérifiée (`test_sans_cote_l_echelle_n_est_pas_declaree_verifiee`). Une cote 2000 sur un trait de 10 m donne `suspecte` (`test_cote_incoherente_donne_une_echelle_suspecte`). Une cote sur deux donne `partielle` (`test_cotes_partielles`). Les trois écritures d’une longueur de 10 m, `1000`, `10000` et `10,00`, donnent les unités `cm`, `mm` et `m` (`test_unite_des_cotes_deduite`).
 
+Contrôle demandé pour tout DXF produit par DDLP pdf2dxf Toolkit, y compris une planche à l’état `verifiee` : le bandeau (`avis.corps`) dit « Vérifiez toujours une cote connue dans votre CAO avant d’utiliser un DXF. » L’avertissement d’usage, section 5, demande de mesurer dans le logiciel de CAO une dimension connue de la planche et de la comparer au plan d’origine avant une étude, un métré, une fabrication ou un plan d’exécution. Une planche `non_verifiee` n’est pas déclarée fausse : elle n’a pas pu être contrôlée.
+
 Alertes ajoutées quel que soit l’état : format de page hors A0, A1, A2, A3 ; cartouche non repéré ; cartouche repéré sans bordure ; échelle de source `dessin`. Le format ISO (`format_papier`) compare les côtés en millimètres papier à A0–A4, tolérance `TOLERANCE_FORMAT_MM` = 3 mm. A4 et un format vide déclenchent l’alerte de réduction possible. L’alerte rappelle que l’échelle du cartouche suppose une impression à 100 %.
 
 Informations : nombre de formes remplies exportées en contour ; nombre de calques PDF repris ; nombre de traits < 0,4 pt ignorés.
@@ -276,7 +278,7 @@ Le corps JSON est limité à 1 Mio, le rapport CSV à 5 Mio. Le message d’erre
 
 Langue de la requête (`Handler._langue`) : paramètre d’adresse `lang`, sinon en-tête `X-Langue`, sinon français. Toute valeur hors `fr`, `en`, `de`, `pl` vaut français (`langues.langue_code`).
 
-Le serveur sert `index.html` avec `__VERSION__` et `__SOURCE_URL__` remplacés. La balise `<html lang="fr">` reçoit en plus l’attribut `data-native-export` si un callback `save_export` est branché, et `data-updates` si un vérificateur de mise à jour est branché.
+Le serveur sert `index.html` avec `__VERSION__` et `__SOURCE_URL__` remplacés. La balise `<html lang="fr">` reçoit en plus l’attribut `data-native-export` si un callback `save_export` est branché, et `data-updates` si un vérificateur de mise à jour est branché. Sous l’introduction, le lien « Aide et ressources · NotebookLM » (clé `lien.notebook`) ouvre `https://notebook.google.com/notebook/d5aea653-5e79-4888-8cef-041c258b9c2c` dans un nouvel onglet. Il ne transmet pas le PDF.
 
 | Route | Méthode | Entrée | Sortie | Refus |
 | --- | --- | --- | --- | --- |

@@ -4,8 +4,9 @@
 # Auteur : Cyril Bertez
 # Dernière modif : 2026-11-29
 # Modifié par : Cyril Bertez
-# Version : 1.6.0
+# Version : 1.7.0
 # Modifications :
+# - 2026-11-29 : Lien NotebookLM sous l'introduction - CB
 # - 2026-11-29 : Version 0.5.1 dans les assertions (adresse du code, historique) - CB
 # - 2026-11-29 : Pied de page de la charte (signature et contact en liens, sans mention d'auteur) - CB
 # - 2026-11-29 : Charte commune (variables.css, favicon) et nom public DDLP pdf2dxf Toolkit - CB
@@ -213,6 +214,8 @@ def test_charte_commune_embarquee_et_nom_public(serveur: ThreadingHTTPServer) ->
     assert b'href="/variables.css"' in accueil
     assert accueil.index(b"/variables.css") < accueil.index(b"/style.css")
     assert b"<title>DDLP pdf2dxf Toolkit</title>" in accueil
+    assert b'href="https://notebook.google.com/notebook/d5aea653-5e79-4888-8cef-041c258b9c2c"' in accueil
+    assert "Aide et ressources · NotebookLM".encode() in accueil
     # Pied de page de la charte : signature et contact en liens, aucune mention d'auteur.
     assert b'<a href="https://ddlp.ovh/" target="_blank" rel="noopener noreferrer" data-i18n="credit.titre">' in accueil
     assert b'href="https://ddlp.ovh/contact/"' in accueil

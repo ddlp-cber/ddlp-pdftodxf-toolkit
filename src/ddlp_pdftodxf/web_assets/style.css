@@ -102,7 +102,8 @@ h1 {
 }
 
 h1 em { color: var(--ink); font: italic 400 0.72em/1 Georgia, serif; letter-spacing: -0.04em; }
-.intro > p:last-child { max-width: 42rem; margin: 0; color: var(--ink-soft); font-size: 1.13rem; }
+.intro > p:first-of-type { max-width: 42rem; margin: 0; color: var(--ink-soft); font-size: 1.13rem; }
+.intro > p + p { margin: 14px 0 0; }
 
 .drop {
   position: relative;

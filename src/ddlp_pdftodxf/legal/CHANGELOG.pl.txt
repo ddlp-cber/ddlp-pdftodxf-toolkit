@@ -5,6 +5,7 @@ Wydanie: wewnętrzne narzędzie DDLP, licencja GNU AGPL-3.0 (zobacz LICENSE.txt)
 0.5.1 - przygotowanie lokalne, niedystrybuowane
 - Wyszukiwanie aktualizacji: automatyczna kontrola przy uruchomieniu pokazuje teraz także swój wynik
   (« aktualna », « dostępna wersja » lub « sprawdzenie niedostępne »), tak jak przycisk.
+- Łącze « Pomoc i materiały · NotebookLM » pod wprowadzeniem. PDF nie jest przesyłany.
 
 0.5.0 - przygotowanie lokalne, niedystrybuowane
 - Nazwa publiczna « DDLP pdf2dxf Toolkit » (interfejs, okno, instalator, skróty i dokumenty);

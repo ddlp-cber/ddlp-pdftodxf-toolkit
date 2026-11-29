@@ -5,6 +5,7 @@ Edition: internal DDLP tool, GNU AGPL-3.0 licence (see LICENSE.txt).
 0.5.1 - local preparation, not distributed
 - Update check: the automatic check at startup now also shows its result (“up to date”, “version
   available” or “check unavailable”), like the button.
+- “Help and resources · NotebookLM” link under the introduction. The PDF is not sent.
 
 0.5.0 - local preparation, not distributed
 - Public name “DDLP pdf2dxf Toolkit” (interface, window, installer, shortcuts and documents);
